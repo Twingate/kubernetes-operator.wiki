@@ -1,5 +1,3 @@
-# API Reference
-
 Packages:
 
 - [twingate.com/v1beta](#twingatecomv1beta)
