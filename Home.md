@@ -12,4 +12,10 @@ and manage Twingate resources within a Kubernetes environment. It provides
 seamless integration between your Kubernetes clusters and the Twingate Zero
 Trust Network.
 
-[[Getting Started]] | [[API Reference]]
+[[Getting Started]] | [[API Reference]] | [CHANGELOG](https://github.com/Twingate/kubernetes-operator/blob/main/CHANGELOG.md)
+
+## Support
+
+- For general issues using this operator please open a GitHub issue.
+- For account specific issues, please visit the [Twingate forum](https://forum.twingate.com/)
+ or open a [support ticket](https://help.twingate.com/)
