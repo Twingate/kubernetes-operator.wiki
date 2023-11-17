@@ -31,7 +31,7 @@ helm upgrade tw-op ./deploy/twingate-operator --install --wait -f ./deploy/twing
 ```
 
 xhe Twingate Operator introduces new custom resources definitions (CRDs) to Kubernetes to allow declaring various Twingate related settings as Kubernetes objects and have their settings sync to Twingate.
-You can see the full references for these CRDs at the [API Reference`](./API-Reference).
+You can see the full references for these CRDs at the [[API Reference]].
 For this guide the CRDs of interest are:
 * `TwingateResource`
 * `TwingateResourceAccess`
