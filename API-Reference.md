@@ -1,3 +1,5 @@
+# API Reference
+
 Packages:
 
 - [twingate.com/v1beta](#twingatecomv1beta)
@@ -6,12 +8,241 @@ Packages:
 
 Resource Types:
 
+- [TwingateConnector](#twingateconnector)
+
 - [TwingateResourceAccess](#twingateresourceaccess)
 
 - [TwingateResource](#twingateresource)
 
 
 
+
+## TwingateConnector
+<sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
+
+
+
+
+
+
+TwingateConnector represents a Connector in Twingate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+      <td><b>apiVersion</b></td>
+      <td>string</td>
+      <td>twingate.com/v1beta</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b>kind</b></td>
+      <td>string</td>
+      <td>TwingateConnector</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td>object</td>
+      <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
+      <td>true</td>
+      </tr><tr>
+        <td><b><a href="#twingateconnectorspec">spec</a></b></td>
+        <td>object</td>
+        <td>
+          TwingateConnectorSpec defines the desired state of TwingateConnector<br/>
+          <br/>
+            <i>Validations</i>:<li>(!has(oldSelf.id) || self.id == oldSelf.id): id is immutable once set</li><li>(!has(oldSelf.name) || self.name == oldSelf.name): name is immutable once set</li><li>(!has(oldSelf.containerExtra) || self.containerExtra == oldSelf.containerExtra): containerExtra is immutable once set</li><li>(!has(oldSelf.podExtra) || self.podExtra == oldSelf.podExtra): podExtra is immutable once set</li><li>(has(self.image) && !has(self.imagePolicy)) || (!has(self.image) && has(self.imagePolicy)) || (!has(self.image) && !has(self.imagePolicy)): Can define either `image` or `imagePolicy`, not both.</li>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>status</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateConnector.spec
+<sup><sup>[↩ Parent](#twingateconnector)</sup></sup>
+
+
+
+TwingateConnectorSpec defines the desired state of TwingateConnector
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>containerExtra</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>id</b></td>
+        <td>string</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#twingateconnectorspecimage">image</a></b></td>
+        <td>object</td>
+        <td>
+          Image defines the image to use for the Connector.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#twingateconnectorspecimagepolicy">imagePolicy</a></b></td>
+        <td>object</td>
+        <td>
+          ImagePolicy defines the image to use for the Connector and a schedule to keep it up to date.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>logLevel</b></td>
+        <td>integer</td>
+        <td>
+          Log level for the Connector (-1 to 7: -1 for no logs, 0 - least verbose, 7 - most verbose, default: 3).<br/>
+          <br/>
+            <i>Default</i>: 3<br/>
+            <i>Minimum</i>: -1<br/>
+            <i>Maximum</i>: 7<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the Connector (optional, if not specified Twingate will give a random name)<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>podExtra</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateConnector.spec.image
+<sup><sup>[↩ Parent](#twingateconnectorspec)</sup></sup>
+
+
+
+Image defines the image to use for the Connector.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>repository</b></td>
+        <td>string</td>
+        <td>
+          Repository to use for the Connector.<br/>
+          <br/>
+            <i>Default</i>: twingate/connector<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>tag</b></td>
+        <td>string</td>
+        <td>
+          Tag to use for the Connector.<br/>
+          <br/>
+            <i>Default</i>: 1<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateConnector.spec.imagePolicy
+<sup><sup>[↩ Parent](#twingateconnectorspec)</sup></sup>
+
+
+
+ImagePolicy defines the image to use for the Connector and a schedule to keep it up to date.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>provider</b></td>
+        <td>enum</td>
+        <td>
+          Provider to use for checking for new versions.<br/>
+          <br/>
+            <i>Enum</i>: dockerhub, google<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>allowPrerelease</b></td>
+        <td>boolean</td>
+        <td>
+          Allow pre-release versions.<br/>
+          <br/>
+            <i>Default</i>: false<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>repository</b></td>
+        <td>string</td>
+        <td>
+          Repository to check for new versions tags.<br/>
+          <br/>
+            <i>Default</i>: twingate/connector<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>schedule</b></td>
+        <td>string</td>
+        <td>
+          Cron schedule to check for new versions.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>version</b></td>
+        <td>string</td>
+        <td>
+          Semver version specifier (ex: '^1.0.0'). Uses NPM spec: https://github.com/npm/node-semver#ranges<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
 
 ## TwingateResourceAccess
 <sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
@@ -308,7 +539,7 @@ protocols specifies the resource's protocol policies.
         <td><b><a href="#twingateresourcespecprotocolstcp">tcp</a></b></td>
         <td>object</td>
         <td>
-          <br/>
+          tcp specifies the resource's TCP protocol policy.<br/>
           <br/>
             <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED" && size(self.ports) > 0): Can't specify port ranges for ALLOW_ALL policy, and must specify port ranges for RESTRICTED policy</li>
         </td>
@@ -317,7 +548,7 @@ protocols specifies the resource's protocol policies.
         <td><b><a href="#twingateresourcespecprotocolsudp">udp</a></b></td>
         <td>object</td>
         <td>
-          <br/>
+          udp specifies the resource's UDP protocol policy.<br/>
           <br/>
             <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED" && size(self.ports) > 0): Can't specify port ranges for ALLOW_ALL policy, and must specify port ranges for RESTRICTED policy</li>
         </td>
@@ -331,7 +562,7 @@ protocols specifies the resource's protocol policies.
 
 
 
-
+tcp specifies the resource's TCP protocol policy.
 
 <table>
     <thead>
@@ -409,7 +640,7 @@ protocols specifies the resource's protocol policies.
 
 
 
-
+udp specifies the resource's UDP protocol policy.
 
 <table>
     <thead>
