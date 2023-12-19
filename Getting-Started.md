@@ -42,7 +42,7 @@ For this guide the CRDs of interest are:
 In order to start exposing resources on your cluster via Twingate, you first need to run a [Twingate Connector](https://www.twingate.com/docs/connectors) on your cluster.
 To do that we simple need to define a `TwingateConnector` resource:
 
-```
+```yaml
 apiVersion: twingate.com/v1beta
 kind: TwingateConnector
 metadata:
