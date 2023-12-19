@@ -33,8 +33,28 @@ helm upgrade tw-op ./deploy/twingate-operator --install --wait -f ./deploy/twing
 xhe Twingate Operator introduces new custom resources definitions (CRDs) to Kubernetes to allow declaring various Twingate related settings as Kubernetes objects and have their settings sync to Twingate.
 You can see the full references for these CRDs at the [[API Reference]].
 For this guide the CRDs of interest are:
+* `TwingateConnector`
 * `TwingateResource`
 * `TwingateResourceAccess`
+
+## Deploy a Connector to connect your cluster to Twingate
+
+In order to start exposing resources on your cluster via Twingate, you first need to run a [Twingate Connector](https://www.twingate.com/docs/connectors) on your cluster.
+To do that we simple need to define a `TwingateConnector` resource:
+
+```
+apiVersion: twingate.com/v1beta
+kind: TwingateConnector
+metadata:
+  name: my-connector
+spec:
+  imagePolicy:
+    schedule: "0 0 * * *"
+```
+
+This will have the operator provision a new connector and deploy it to the cluster.
+Also notice that we've given our connector and [imagePolicy](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateconnectorspecimagepolicy) that'll check and auto-update it if necessary every day at 00:00.
+
 
 ## Defining your first Twingate Resource
 
