@@ -59,7 +59,7 @@ TwingateConnector represents a Connector in Twingate.
         <td>
           TwingateConnectorSpec defines the desired state of TwingateConnector<br/>
           <br/>
-            <i>Validations</i>:<li>(!has(oldSelf.id) || self.id == oldSelf.id): id is immutable once set</li><li>(!has(oldSelf.name) || self.name == oldSelf.name): name is immutable once set</li><li>(!has(oldSelf.containerExtra) || self.containerExtra == oldSelf.containerExtra): containerExtra is immutable once set</li><li>(!has(oldSelf.podExtra) || self.podExtra == oldSelf.podExtra): podExtra is immutable once set</li><li>(has(self.image) && !has(self.imagePolicy)) || (!has(self.image) && has(self.imagePolicy)) || (!has(self.image) && !has(self.imagePolicy)): Can define either `image` or `imagePolicy`, not both.</li>
+            <i>Validations</i>:<li>(!has(oldSelf.id) || self.id == oldSelf.id): id is immutable once set</li><li>(has(self.image) && !has(self.imagePolicy)) || (!has(self.image) && has(self.imagePolicy)) || (!has(self.image) && !has(self.imagePolicy)): Can define either `image` or `imagePolicy`, not both.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -97,6 +97,15 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>hasStatusNotificationsEnabled</b></td>
+        <td>boolean</td>
+        <td>
+          Enable status notifications for the Connector.<br/>
+          <br/>
+            <i>Default</i>: true<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>id</b></td>
         <td>string</td>
         <td>
@@ -115,6 +124,17 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td>object</td>
         <td>
           ImagePolicy defines the image to use for the Connector and a schedule to keep it up to date.<br/>
+          <br/>
+            <i>Validations</i>:<li>self.provider != "google" || (self.provider == "google" && !has(self.repository)): Google provider requires specifying repository.</li>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>logAnalytics</b></td>
+        <td>boolean</td>
+        <td>
+          Enable real-time connection logs.<br/>
+          <br/>
+            <i>Default</i>: true<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -136,10 +156,24 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>podAnnotations</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>podExtra</b></td>
         <td>object</td>
         <td>
           <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>sidecarContainers</b></td>
+        <td>[]object</td>
+        <td>
+          SidecarContainers allows injecting additional containers to the Connector Pod.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -285,8 +319,6 @@ TwingateResourceAccess represents a resource access policy in Twingate.
         <td>object</td>
         <td>
           TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess<br/>
-          <br/>
-            <i>Validations</i>:<li>self.principalId == oldSelf.principalId: principalId is immutable</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -317,10 +349,19 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         </tr>
     </thead>
     <tbody><tr>
+        <td><b><a href="#twingateresourceaccessspecprincipalexternalref">principalExternalRef</a></b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>principalId</b></td>
         <td>string</td>
         <td>
           principalId is the ID of the principal to provide access to the resource.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: principalId is immutable</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -339,6 +380,45 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
           <br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResourceAccess.spec.principalExternalRef
+<sup><sup>[↩ Parent](#twingateresourceaccessspec)</sup></sup>
+
+
+
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the external reference to match. (Note: name uniqueness is not enforce, if 2 entities match the same name, the first will be used)<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: principalExternalRef.name is immutable</li>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          Type of the external reference.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: principalExternalRef.type is immutable</li>
+            <i>Enum</i>: group, serviceAccount<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -541,7 +621,7 @@ protocols specifies the resource's protocol policies.
         <td>
           tcp specifies the resource's TCP protocol policy.<br/>
           <br/>
-            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED" && size(self.ports) > 0): Can't specify port ranges for ALLOW_ALL policy, and must specify port ranges for RESTRICTED policy</li>
+            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED"): Can't specify port ranges for ALLOW_ALL policy.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -550,7 +630,7 @@ protocols specifies the resource's protocol policies.
         <td>
           udp specifies the resource's UDP protocol policy.<br/>
           <br/>
-            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED" && size(self.ports) > 0): Can't specify port ranges for ALLOW_ALL policy, and must specify port ranges for RESTRICTED policy</li>
+            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED"): Can't specify port ranges for ALLOW_ALL policy.</li>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -617,7 +697,7 @@ tcp specifies the resource's TCP protocol policy.
         <td>
           <br/>
           <br/>
-            <i>Minimum</i>: 0<br/>
+            <i>Minimum</i>: 1<br/>
             <i>Maximum</i>: 65535<br/>
         </td>
         <td>false</td>
@@ -627,7 +707,7 @@ tcp specifies the resource's TCP protocol policy.
         <td>
           <br/>
           <br/>
-            <i>Minimum</i>: 0<br/>
+            <i>Minimum</i>: 1<br/>
             <i>Maximum</i>: 65535<br/>
         </td>
         <td>false</td>
@@ -695,7 +775,7 @@ udp specifies the resource's UDP protocol policy.
         <td>
           <br/>
           <br/>
-            <i>Minimum</i>: 0<br/>
+            <i>Minimum</i>: 1<br/>
             <i>Maximum</i>: 65535<br/>
         </td>
         <td>false</td>
@@ -705,7 +785,7 @@ udp specifies the resource's UDP protocol policy.
         <td>
           <br/>
           <br/>
-            <i>Minimum</i>: 0<br/>
+            <i>Minimum</i>: 1<br/>
             <i>Maximum</i>: 65535<br/>
         </td>
         <td>false</td>
