@@ -13,6 +13,28 @@ spec:
     schedule: "0 0 * * *"
 ```
 
+## Adding a sidecar to connector
+
+Use the [`TwingateConnector.spec.sidecarContainers`](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateconnectorspec) property.
+
+Example:
+
+```
+apiVersion: twingate.com/v1beta
+kind: TwingateConnector
+metadata:
+  name: my-connector-auto-updating-image
+spec:
+  imagePolicy:
+    schedule: "0 0 * * *"
+  sidecarContainers
+    - name: filebeat-sidecar
+      image: docker.elastic.co/beats/filebeat:7.5.0
+      ...
+```
+
+
+
 # Exposing a cluster workload by annotating an existing Service
 
 Edit the `Service` and under `metadata.annotations` add the annotation `twingate.com/resource` with a `"true"` value.
