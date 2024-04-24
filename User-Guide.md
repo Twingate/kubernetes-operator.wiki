@@ -1,3 +1,18 @@
+# Deploying a Connector
+
+Define a [`TwingateConnector`](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateconnector) object.
+
+Example:
+```
+apiVersion: twingate.com/v1beta
+kind: TwingateConnector
+metadata:
+  name: my-connector-auto-updating-image
+spec:
+  imagePolicy:
+    schedule: "0 0 * * *"
+```
+
 # Exposing a cluster workload by annotating an existing Service
 
 Edit the `Service` and under `metadata.annotations` add the annotation `twingate.com/resource` with a `"true"` value.
@@ -10,7 +25,7 @@ You can further customize the generated `TwingateResource` object by adding more
 - `twingate.com/resource-securityPolicyId`
 - `twingate.com/resource-isVisible`
 
-For example, here's an annotatted `Service` objects:
+Example:
 ```yaml
 apiVersion: v1
 kind: Service
