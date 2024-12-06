@@ -10,6 +10,8 @@ Resource Types:
 
 - [TwingateConnector](#twingateconnector)
 
+- [TwingateGroup](#twingategroup)
+
 - [TwingateResourceAccess](#twingateresourceaccess)
 
 - [TwingateResource](#twingateresource)
@@ -170,6 +172,13 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>podLabels</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>sidecarContainers</b></td>
         <td>[]object</td>
         <td>
@@ -278,6 +287,93 @@ ImagePolicy defines the image to use for the Connector and a schedule to keep it
       </tr></tbody>
 </table>
 
+## TwingateGroup
+<sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
+
+
+
+
+
+
+TwingateGroup represents a Group in Twingate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+      <td><b>apiVersion</b></td>
+      <td>string</td>
+      <td>twingate.com/v1beta</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b>kind</b></td>
+      <td>string</td>
+      <td>TwingateGroup</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td>object</td>
+      <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
+      <td>true</td>
+      </tr><tr>
+        <td><b><a href="#twingategroupspec">spec</a></b></td>
+        <td>object</td>
+        <td>
+          TwingateGroupSpec defines the desired state of TwingateGroup<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>status</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateGroup.spec
+<sup><sup>[↩ Parent](#twingategroup)</sup></sup>
+
+
+
+TwingateGroupSpec defines the desired state of TwingateGroup
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the group.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>id</b></td>
+        <td>string</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
 ## TwingateResourceAccess
 <sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
 
@@ -349,6 +445,15 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         </tr>
     </thead>
     <tbody><tr>
+        <td><b><a href="#twingateresourceaccessspecgroupref">groupRef</a></b></td>
+        <td>object</td>
+        <td>
+          groupRef specifies the TwingateGroup kubernetes object reference to provide access to.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: groupRef is immutable.</li>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#twingateresourceaccessspecprincipalexternalref">principalExternalRef</a></b></td>
         <td>object</td>
         <td>
@@ -378,6 +483,42 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>string</td>
         <td>
           <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResourceAccess.spec.groupRef
+<sup><sup>[↩ Parent](#twingateresourceaccessspec)</sup></sup>
+
+
+
+groupRef specifies the TwingateGroup kubernetes object reference to provide access to.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the TwingateGroup object.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace of TwingateGroup object.<br/>
+          <br/>
+            <i>Default</i>: default<br/>
         </td>
         <td>false</td>
       </tr></tbody>
