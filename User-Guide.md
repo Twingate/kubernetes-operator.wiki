@@ -42,11 +42,11 @@ Note that `"true"` is quoted because annotation values are strings, and an unquo
 
 When you do this, the operator will create a `TwingateResource` object based on your `Service` properties.
 You can further customize the generated `TwingateResource` object by adding more annotations on the `Service`, each matches the respective `TwingateResource` [spec property](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateresourcespec):
-- `twingate.com/resource-name` - the resource's name in the Twingate Admin Console.
-- `twingate.com/resource-alias` - the resource's alias.
-- `twingate.com/resource-isBrowserShortcutEnabled` - wether the “Open in Browser” should show for this resource.
-- `twingate.com/resource-securityPolicyId` - assign a [Security Policy](https://www.twingate.com/docs/security-policies) to this resource.
-- `twingate.com/resource-isVisible` - is the resource visibile in the client dropdown menu.
+- `resourcetwingate.com/name` - the resource's name in the Twingate Admin Console.
+- `resource.twingate.com/alias` - the resource's alias.
+- `resource.twingate.com/isBrowserShortcutEnabled` - wether the “Open in Browser” should show for this resource.
+- `resource.twingate.com/securityPolicyId` - assign a [Security Policy](https://www.twingate.com/docs/security-policies) to this resource.
+- `resource.twingate.com/isVisible` - is the resource visibile in the client dropdown menu.
 
 Example:
 ```yaml
