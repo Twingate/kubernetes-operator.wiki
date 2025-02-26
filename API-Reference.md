@@ -95,7 +95,7 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td><b>containerExtra</b></td>
         <td>object</td>
         <td>
-          <br/>
+          Extra container configuration for the Connector Pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -161,21 +161,21 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td><b>podAnnotations</b></td>
         <td>object</td>
         <td>
-          <br/>
+          Extra annotations to add to the Connector Pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>podExtra</b></td>
         <td>object</td>
         <td>
-          <br/>
+          Extra pod configuration for the Connector Pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>podLabels</b></td>
         <td>object</td>
         <td>
-          <br/>
+          Extra labels to add to the Connector Pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -247,7 +247,10 @@ ImagePolicy defines the image to use for the Connector and a schedule to keep it
         <td><b>provider</b></td>
         <td>enum</td>
         <td>
-          Provider to use for checking for new versions.<br/>
+          Provider determines how the operator looks for a new connector version.
+  * dockerhub: Check Twingate's official DockerHub repository (`twingate/connector`) for new tags.
+  * google: Check Google Container Registry specified by the `repository` value for new tags.
+<br/>
           <br/>
             <i>Enum</i>: dockerhub, google<br/>
         </td>
@@ -265,7 +268,7 @@ ImagePolicy defines the image to use for the Connector and a schedule to keep it
         <td><b>repository</b></td>
         <td>string</td>
         <td>
-          Repository to check for new versions tags.<br/>
+          Repository to use for pod's image.<br/>
           <br/>
             <i>Default</i>: twingate/connector<br/>
         </td>
@@ -382,7 +385,7 @@ TwingateGroupSpec defines the desired state of TwingateGroup
 
 
 
-TwingateResourceAccess represents a resource access policy in Twingate.
+TwingateResourceAccess represents a resource access policy in Twingate. It allows to configure an access between a Resource and a Principal which is either a Group or a ServiceAccount.
 
 <table>
     <thead>
@@ -457,14 +460,14 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td><b><a href="#twingateresourceaccessspecprincipalexternalref">principalExternalRef</a></b></td>
         <td>object</td>
         <td>
-          <br/>
+          principalExternalRef allows referencing a Principal (Group/ServiceAccount) by name.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>principalId</b></td>
         <td>string</td>
         <td>
-          principalId is the ID of the principal to provide access to the resource.<br/>
+          principalId is the ID of the principal (Group/ServiceAccount) to provide access to the resource.<br/>
           <br/>
             <i>Validations</i>:<li>self == oldSelf: principalId is immutable</li>
         </td>
@@ -530,7 +533,7 @@ groupRef specifies the TwingateGroup kubernetes object reference to provide acce
 
 
 
-
+principalExternalRef allows referencing a Principal (Group/ServiceAccount) by name.
 
 <table>
     <thead>
