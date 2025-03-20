@@ -69,7 +69,7 @@ metadata:
   name: foo
 spec:
   name: Foo
-  address: foo.default.cluster.local
+  address: foo.default.svc.cluster.info
   alias: foo.local
 ```
 
