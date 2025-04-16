@@ -732,6 +732,15 @@ TwingateResourceSpec defines the desired state of TwingateResource
           <br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b>syncLabels</b></td>
+        <td>boolean</td>
+        <td>
+          syncLabels specifies whether the resource should sync the metadata labels as resource tags in the Twingate client.<br/>
+          <br/>
+            <i>Default</i>: true<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
