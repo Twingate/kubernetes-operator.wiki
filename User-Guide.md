@@ -49,7 +49,8 @@ You can further customize the generated `TwingateResource` object by adding more
 - `resource.twingate.com/alias` - the resource's alias.
 - `resource.twingate.com/isBrowserShortcutEnabled` - wether the “Open in Browser” should show for this resource.
 - `resource.twingate.com/securityPolicyId` - assign a [Security Policy](https://www.twingate.com/docs/security-policies) to this resource.
-- `resource.twingate.com/isVisible` - is the resource visibile in the client dropdown menu.
+- `resource.twingate.com/isVisible` - is the resource visible in the client dropdown menu.
+- `resource.twingate.com/syncLabels` - allows turning off the default behaviors of syncing labels as tags to Twingate.
 
 Example:
 ```yaml
@@ -92,8 +93,7 @@ spec:
   name: My K8S Resource
   address: my.default.cluster.local
   syncLabels: false # will prevent syncing labels to twingate
-```
-
+``` 
 
 ### Default Tags
 
