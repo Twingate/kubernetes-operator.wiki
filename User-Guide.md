@@ -1,4 +1,6 @@
-# Deploying a Connector
+# Connector Management
+
+## Deploying a Connector
 
 Define a [`TwingateConnector`](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateconnector) object.
 
@@ -34,8 +36,9 @@ spec:
 ```
 
 
+# Resource Management
 
-# Exposing a cluster workload by annotating an existing Service
+## Exposing a cluster workload by annotating an existing Service
 
 Edit the `Service` and under `metadata.annotations` add the annotation `twingate.com/resource` with a `"true"` value.
 Note that `"true"` is quoted because annotation values are strings, and an unquoted true will be incorrectly interpreted as a boolean.
@@ -70,3 +73,30 @@ spec:
       targetPort: 9376
       name: second
 ```
+
+## Tagging Resources
+
+Labels set on the `TwingateResource` object will automatically propagate to Twingate as [resource tags](https://www.twingate.com/docs/tags).
+You can disable this behavior by setting `syncLabels: false` property (see [API docs](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateresourcespec)) on the resource:
+
+Example:
+
+```
+apiVersion: twingate.com/v1beta
+kind: TwingateResource
+metadata:
+  name: my-twingate-resource
+  labels:
+    env: dev
+spec:
+  name: My K8S Resource
+  address: my.default.cluster.local
+  syncLabels: false # will prevent syncing labels to twingate
+```
+
+
+### Default Tags
+
+Operator also supports applying a certain set of labels system-wide - to all `TwingateResource` objects managed by the operator.
+When deploying the operator you can define `defaultResourceTags` in [values.yaml](https://github.com/Twingate/kubernetes-operator/blob/main/deploy/twingate-operator/values.yaml#L21C4-L21C23).
+
