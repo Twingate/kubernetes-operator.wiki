@@ -89,8 +89,9 @@ spec:
   resourceRef:
     name: foo
     namespace: default
-  principalId: R3JvdXA6MTE1NzI2MA==
-  securityPolicyId: U2VjdXJpdHlQb2xpY3k6MTc0NTc=
+  principalExternalRef:
+    type: group
+    name: some-group-name
 ```
 
 
