@@ -75,10 +75,9 @@ spec:
 ```
 
 Now, lets also configure who can access this resource using `TwingateResourceAccess`.
-`TwingateResourceAccess` expects a `principalId` which is an ID for a Group\Service-Account that we want 
-to give access to this resource to.
-Lets assume we have a `Devops` group with ID `R3JvdXA6MTE1NzI2MA==` that we want to allow accessing this resource via a
-specific resource policy:
+`TwingateResourceAccess` expects a `principal` which os a Group\ServiceAccount that we want to give access to.
+We can specify the `principal` by `principalId` which is an ID for a Group\Service-Account or we can reference it by name using `principalExternalRef`.
+Lets assume we have a `DevOps Engineers` group that we want to allow accessing this resource:
 
 ```yaml
 apiVersion: twingate.com/v1beta
@@ -91,7 +90,7 @@ spec:
     namespace: default
   principalExternalRef:
     type: group
-    name: some-group-name
+    name: DevOps Engineers
 ```
 
 
