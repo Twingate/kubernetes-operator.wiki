@@ -10,6 +10,7 @@ To follow this guide, you will need a Kubernetes cluster with admin permissions.
 
 1. Go to your Twingate Admin console at `http://<network slug>.twingate.com/`:
     1. Create a new Remote Network that'll represent your Kubernetes Cluster.
+        1. Grab the ID (you can find it in the URL - `https://<network slug>.twingate.com/networks/<the remote network id>`)
     1. Create a new API key with "Read, Write, & Provision" permissions.
 1. Clone the operator's repository to get its Helm chart:
 
