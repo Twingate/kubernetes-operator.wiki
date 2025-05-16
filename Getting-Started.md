@@ -60,7 +60,7 @@ Also notice that we've given our connector and [imagePolicy](https://github.com/
 ## Defining your first Twingate Resource
 
 Lets assume you have an existing Kubernetes `Service` called `foo` and you want to allow accessing it via Twingate.
-The service's internal DNS name would be - `foo.default.svc.cluster.info`.
+The service's internal DNS name would be - `foo.default.svc.cluster.local`.
 Lets define a `TwingateResource` that'll define a Twingate Resource for our `foo` service:
 
 ```yaml
@@ -70,7 +70,7 @@ metadata:
   name: foo
 spec:
   name: Foo
-  address: foo.default.svc.cluster.info
+  address: foo.default.svc.cluster.local
   alias: foo.local
 ```
 
