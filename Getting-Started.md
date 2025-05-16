@@ -4,15 +4,24 @@ This guide will show you how to deploy the Twingate Operator and define your fir
 
 ## Pre-requisites
 
-To follow this guide, you will need a Kubernetes cluster with admin permissions.
+Before you begin, ensure you have:
+
+* A Kubernetes cluster (v1.16+) with admin permissions
+* `kubectl` configured to access your cluster
+* Helm v3 installed
+* A Twingate account with admin access
 
 ## Installing the Operator
 
-1. Go to your Twingate Admin console at `http://<network slug>.twingate.com/`:
-    1. Create a new Remote Network that'll represent your Kubernetes Cluster.
-        1. Grab the ID (you can find it in the URL - `https://<network slug>.twingate.com/networks/<the remote network id>`)
-    1. Create a new API key with "Read, Write, & Provision" permissions.
-      1. The API settings is found under Settings -> API section (or you can navigate directly to it via `https://<network slug>.twingate.com/settings/api`)
+1. Set up your Twingate network:
+    1. Log in to your Twingate Admin console at `https://<network-name>.twingate.com`
+    2. Create a new Remote Network for your Kubernetes cluster:
+        * Navigate to Network tab > Remote Networks and click the "+Remote Network" button.
+        * Note the Remote Network ID from the URL: `https://<network-name>.twingate.com/networks/<remote-network-id>`.
+    3. Create an API key:
+        * Go to Settings > API (or navigate to `https://<network-name>.twingate.com/settings/api`)
+        * Create a new API key with "Read, Write, & Provision" permissions
+        * Save the API key securely - you won't be able to see it again
 1. Create a `values.yaml` with the following values:
 
 ```yaml
@@ -20,7 +29,6 @@ twingateOperator:
   apiKey: "<the api key from step 1>"
   network: "<network slug>"
   remoteNetworkId: "<the id of the remote network from step 1>"
-  logFormat: "plain|full|json"
 ```
 
 (You can look at reference [values.yaml](https://github.com/Twingate/kubernetes-operator/blob/main/deploy/twingate-operator/values.yaml) to see the full list of configuration values)
@@ -55,15 +63,23 @@ spec:
     schedule: "0 0 * * *"
 ```
 
-This will have the operator provision a new connector and deploy it to the cluster.
-Also notice that we've given our connector and [imagePolicy](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateconnectorspecimagepolicy) that'll check and auto-update it if necessary every day at 00:00.
+This will:
+1. Have the operator provision a new connector and deploy it to the cluster
+2. Configure automatic updates through the `imagePolicy`:
+   * `provider: dockerhub` - pulls updates from Docker Hub
+   * `schedule: "0 0 * * *"` - checks for updates daily at midnight UTC
+
+For more details on image policy configuration, see the [imagePolicy documentation](https://github.com/Twingate/kubernetes-operator/wiki/API-Reference#twingateconnectorspecimagepolicy).
 
 
 ## Defining your first Twingate Resource
 
-Lets assume you have an existing Kubernetes `Service` called `foo` and you want to allow accessing it via Twingate.
-The service's internal DNS name would be - `foo.default.svc.cluster.local`.
-Lets define a `TwingateResource` that'll define a Twingate Resource for our `foo` service:
+Let's create a Twingate resource for an existing Kubernetes service. In this example, we'll use a service named `foo` in the `default` namespace:
+
+* Internal DNS name: `foo.default.svc.cluster.local`
+* Twingate alias: `foo.local` (this will be the hostname users use to access the service)
+
+Create a `TwingateResource` with the following configuration:
 
 ```yaml
 apiVersion: twingate.com/v1beta
