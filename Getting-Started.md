@@ -12,29 +12,23 @@ To follow this guide, you will need a Kubernetes cluster with admin permissions.
     1. Create a new Remote Network that'll represent your Kubernetes Cluster.
         1. Grab the ID (you can find it in the URL - `https://<network slug>.twingate.com/networks/<the remote network id>`)
     1. Create a new API key with "Read, Write, & Provision" permissions.
-1. Clone the operator's repository to get its Helm chart:
-
-```bash
-git clone https://github.com/Twingate/kubernetes-operator.git
-```
-
-1. Change directory into the repository's folder
+      1. The API settings is found under Settings -> API section (or you can navigate directly to it via `https://<network slug>.twingate.com/settings/api`)
 1. Create a `values.yaml` with the following values:
 
 ```yaml
 twingateOperator:
-  apiKey: "<the api key from step1>"
+  apiKey: "<the api key from step 1>"
   network: "<network slug>"
   remoteNetworkId: "<the id of the remote network from step 1>"
   logFormat: "plain|full|json"
 ```
 
-(You can look at `./deploy/twingate-operator/values.yaml` at the full list of configuration values) 
+(You can look at reference [values.yaml](https://github.com/Twingate/kubernetes-operator/blob/main/deploy/twingate-operator/values.yaml) to see the full list of configuration values)
 
 1. Install the operator using Helm (add -n [namespace] if you want to install to a specific namespace):
 
 ```bash
-helm upgrade tw-op ./deploy/twingate-operator --install --wait -f ./deploy/twingate-operator/values.local.yaml
+helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait -f ./values.yaml
 ```
 
 The Twingate Operator introduces new custom resources definitions (CRDs) to Kubernetes to allow declaring various Twingate related settings as Kubernetes objects and have their settings sync to Twingate.
