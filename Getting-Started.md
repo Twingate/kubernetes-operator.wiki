@@ -12,12 +12,15 @@ To follow this guide, you will need a Kubernetes cluster with admin permissions.
     1. Create a new Remote Network that'll represent your Kubernetes Cluster.
     1. Create a new API key with "Read, Write, & Provision" permissions.
 1. Clone the operator's repository to get its Helm chart:
+
 ```bash
 git clone https://github.com/Twingate/kubernetes-operator.git
 ```
+
 2. Change directory into the repository's folder
 3. Create a `values.yaml` with the following values:
-```
+
+```yaml
 twingateOperator:
   apiKey: "<the api key from step1>"
   network: "<network slug>"
@@ -25,14 +28,17 @@ twingateOperator:
   logFormat: "plain|full|json"
 ```
 (You can look at `./deploy/twingate-operator/values.yaml` at the full list of configuration values) 
+
 4. Install the operator using Helm (add -n [namespace] if you want to install to a specific namespace):
+
 ```bash
 helm upgrade tw-op ./deploy/twingate-operator --install --wait -f ./deploy/twingate-operator/values.local.yaml
 ```
 
-xhe Twingate Operator introduces new custom resources definitions (CRDs) to Kubernetes to allow declaring various Twingate related settings as Kubernetes objects and have their settings sync to Twingate.
+The Twingate Operator introduces new custom resources definitions (CRDs) to Kubernetes to allow declaring various Twingate related settings as Kubernetes objects and have their settings sync to Twingate.
 You can see the full references for these CRDs at the [[API Reference]].
 For this guide the CRDs of interest are:
+
 * `TwingateConnector`
 * `TwingateResource`
 * `TwingateResourceAccess`
@@ -40,7 +46,7 @@ For this guide the CRDs of interest are:
 ## Deploy a Connector to connect your cluster to Twingate
 
 In order to start exposing resources on your cluster via Twingate, you first need to run a [Twingate Connector](https://www.twingate.com/docs/connectors) on your cluster.
-To do that we simple need to define a `TwingateConnector` resource:
+To do that we simply need to define a `TwingateConnector` resource:
 
 ```yaml
 apiVersion: twingate.com/v1beta
@@ -75,7 +81,7 @@ spec:
 ```
 
 Now, lets also configure who can access this resource using `TwingateResourceAccess`.
-`TwingateResourceAccess` expects a `principal` which os a Group\ServiceAccount that we want to give access to.
+`TwingateResourceAccess` expects a `principal` which is a Group\ServiceAccount that we want to give access to.
 We can specify the `principal` by `principalId` which is an ID for a Group\Service-Account or we can reference it by name using `principalExternalRef`.
 Lets assume we have a `DevOps Engineers` group that we want to allow accessing this resource:
 
@@ -92,5 +98,3 @@ spec:
     type: group
     name: DevOps Engineers
 ```
-
-
