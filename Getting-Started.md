@@ -17,8 +17,8 @@ To follow this guide, you will need a Kubernetes cluster with admin permissions.
 git clone https://github.com/Twingate/kubernetes-operator.git
 ```
 
-2. Change directory into the repository's folder
-3. Create a `values.yaml` with the following values:
+1. Change directory into the repository's folder
+1. Create a `values.yaml` with the following values:
 
 ```yaml
 twingateOperator:
@@ -27,9 +27,10 @@ twingateOperator:
   remoteNetworkId: "<the id of the remote network from step 1>"
   logFormat: "plain|full|json"
 ```
+
 (You can look at `./deploy/twingate-operator/values.yaml` at the full list of configuration values) 
 
-4. Install the operator using Helm (add -n [namespace] if you want to install to a specific namespace):
+1. Install the operator using Helm (add -n [namespace] if you want to install to a specific namespace):
 
 ```bash
 helm upgrade tw-op ./deploy/twingate-operator --install --wait -f ./deploy/twingate-operator/values.local.yaml
