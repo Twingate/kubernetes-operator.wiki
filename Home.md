@@ -1,6 +1,3 @@
----
-description: "Documentation for the Twingate Kubernetes Operator"
----
 # Twingate Kubernetes Operator
 
 [![CI](https://github.com/Twingate/kubernetes-operator/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/Twingate/kubernetes-operator/actions/workflows/ci.yaml)
