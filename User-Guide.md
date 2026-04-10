@@ -75,43 +75,6 @@ spec:
       name: second
 ```
 
-## Protocol and Port Restrictions
-
-By default, the operator automatically restricts the Twingate resource's protocols to the ports defined in the Kubernetes Service spec. You can override this behavior with the following annotations:
-
-- `resource.twingate.com/protocols.tcp.policy` — set to `ALLOW_ALL` or `RESTRICTED`
-- `resource.twingate.com/protocols.tcp.ports` — comma-separated ports or ranges (e.g. `"80"`, `"80,443"`, `"8080-8090,443"`)
-- `resource.twingate.com/protocols.udp.policy` — same as TCP
-- `resource.twingate.com/protocols.udp.ports` — same as TCP
-- `resource.twingate.com/protocols.allowIcmp` — `"true"` or `"false"`
-
-When port annotations are set, the policy is automatically set to `RESTRICTED` unless explicitly overridden with a policy annotation.
-
-Example — restrict a service to only TCP port 80:
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: my-web-app
-  annotations:
-    resource.twingate.com: "true"
-    resource.twingate.com/alias: "myapp.internal"
-    resource.twingate.com/protocols.tcp.policy: "RESTRICTED"
-    resource.twingate.com/protocols.tcp.ports: "80"
-spec:
-  selector:
-    app.kubernetes.io/name: MyApp
-  ports:
-    - protocol: TCP
-      port: 80
-      targetPort: 8080
-    - protocol: TCP
-      port: 443
-      targetPort: 8443
-```
-
-In this example, even though the Service exposes ports 80 and 443, the Twingate resource will only allow access to TCP port 80.
-
 ## Tagging Resources
 
 Labels set on the `TwingateResource` object will automatically propagate to Twingate as [resource tags](https://www.twingate.com/docs/tags).
