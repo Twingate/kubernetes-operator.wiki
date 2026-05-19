@@ -51,7 +51,7 @@ TwingateConnector represents a Connector in Twingate.
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -60,10 +60,8 @@ TwingateConnector represents a Connector in Twingate.
         <td>object</td>
         <td>
           TwingateConnectorSpec defines the desired state of TwingateConnector<br/>
-          <br/>
-            <i>Validations</i>:<li>(!has(oldSelf.id) || self.id == oldSelf.id): id is immutable once set</li><li>(has(self.image) && !has(self.imagePolicy)) || (!has(self.image) && has(self.imagePolicy)) || (!has(self.image) && !has(self.imagePolicy)): Can define either `image` or `imagePolicy`, not both.</li>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr><tr>
         <td><b>status</b></td>
         <td>object</td>
@@ -95,7 +93,7 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td><b>containerExtra</b></td>
         <td>object</td>
         <td>
-          Extra container configuration for the Connector Pod.<br/>
+          Extra container configuration for the Connector Deployment's pod template at `.spec.template.spec.containers`.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -126,8 +124,6 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td>object</td>
         <td>
           ImagePolicy defines the image to use for the Connector and a schedule to keep it up to date.<br/>
-          <br/>
-            <i>Validations</i>:<li>self.provider != "google" || (self.provider == "google" && !has(self.repository)): Google provider requires specifying repository.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -161,21 +157,21 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td><b>podAnnotations</b></td>
         <td>object</td>
         <td>
-          Extra annotations to add to the Connector Pod.<br/>
+          Extra annotations to add to the Connector Deployment's pod template at `.spec.template.metadata.annotations`.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>podExtra</b></td>
         <td>object</td>
         <td>
-          Extra pod configuration for the Connector Pod.<br/>
+          Extra pod configuration to be added to the Connector Deployment's pod template at `.spec.template.spec`<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>podLabels</b></td>
         <td>object</td>
         <td>
-          Extra labels to add to the Connector Pod.<br/>
+          Extra labels to add to the Connector Deployment's pod template at `.spec.template.metadata.labels`.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -253,6 +249,7 @@ ImagePolicy defines the image to use for the Connector and a schedule to keep it
 <br/>
           <br/>
             <i>Enum</i>: dockerhub, google<br/>
+            <i>Default</i>: dockerhub<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -322,7 +319,7 @@ TwingateGroup represents a Group in Twingate.
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -332,7 +329,7 @@ TwingateGroup represents a Group in Twingate.
         <td>
           TwingateGroupSpec defines the desired state of TwingateGroup<br/>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr><tr>
         <td><b>status</b></td>
         <td>object</td>
@@ -409,7 +406,7 @@ TwingateResourceAccess represents a resource access policy in Twingate. It allow
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -419,7 +416,7 @@ TwingateResourceAccess represents a resource access policy in Twingate. It allow
         <td>
           TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess<br/>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr><tr>
         <td><b>status</b></td>
         <td>object</td>
@@ -448,12 +445,35 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         </tr>
     </thead>
     <tbody><tr>
+        <td><b><a href="#twingateresourceaccessspecaccesspolicy">accessPolicy</a></b></td>
+        <td>object</td>
+        <td>
+          Access policy applied to this access edge. Omitting the field or setting it to null clears any existing policy. Must be null when the principal is a ServiceAccount.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>approvalMode</b></td>
+        <td>enum</td>
+        <td>
+          Approval mode for the access edge. Omitting the field or setting it to null clears any existing value. Must be null when the principal is a ServiceAccount.<br/>
+          <br/>
+            <i>Enum</i>: MANUAL, AUTOMATIC<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>expiresAt</b></td>
+        <td>string</td>
+        <td>
+          RFC3339 datetime when this access expires. Omitting the field or setting it to null clears any existing expiration. Must be null when the principal is a ServiceAccount.<br/>
+          <br/>
+            <i>Format</i>: date-time<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#twingateresourceaccessspecgroupref">groupRef</a></b></td>
         <td>object</td>
         <td>
           groupRef specifies the TwingateGroup kubernetes object reference to provide access to.<br/>
-          <br/>
-            <i>Validations</i>:<li>self == oldSelf: groupRef is immutable.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -468,8 +488,6 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>string</td>
         <td>
           principalId is the ID of the principal (Group/ServiceAccount) to provide access to the resource.<br/>
-          <br/>
-            <i>Validations</i>:<li>self == oldSelf: principalId is immutable</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -477,8 +495,6 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>object</td>
         <td>
           resourceRef specifies the TwingateResource reference to provide access to.<br/>
-          <br/>
-            <i>Validations</i>:<li>self == oldSelf: resourceRef is immutable.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -486,6 +502,45 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>string</td>
         <td>
           <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResourceAccess.spec.accessPolicy
+<sup><sup>[↩ Parent](#twingateresourceaccessspec)</sup></sup>
+
+
+
+Access policy applied to this access edge. Omitting the field or setting it to null clears any existing policy. Must be null when the principal is a ServiceAccount.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mode</b></td>
+        <td>enum</td>
+        <td>
+          Access mode.<br/>
+          <br/>
+            <i>Enum</i>: MANUAL, AUTO_LOCK, ACCESS_REQUEST<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>durationSeconds</b></td>
+        <td>integer</td>
+        <td>
+          Duration of the access policy in seconds. Used with AUTO_LOCK and ACCESS_REQUEST mode.<br/>
+          <br/>
+            <i>Minimum</i>: 3600<br/>
+            <i>Maximum</i>: 3.1536e+07<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -549,8 +604,6 @@ principalExternalRef allows referencing a Principal (Group/ServiceAccount) by na
         <td>string</td>
         <td>
           Name of the external reference to match. (Note: name uniqueness is not enforce, if 2 entities match the same name, the first will be used)<br/>
-          <br/>
-            <i>Validations</i>:<li>self == oldSelf: principalExternalRef.name is immutable</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -559,7 +612,6 @@ principalExternalRef allows referencing a Principal (Group/ServiceAccount) by na
         <td>
           Type of the external reference.<br/>
           <br/>
-            <i>Validations</i>:<li>self == oldSelf: principalExternalRef.type is immutable</li>
             <i>Enum</i>: group, serviceAccount<br/>
         </td>
         <td>true</td>
@@ -632,7 +684,7 @@ TwingateResource represents a resource in Twingate.
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -641,10 +693,8 @@ TwingateResource represents a resource in Twingate.
         <td>object</td>
         <td>
           TwingateResourceSpec defines the desired state of TwingateResource<br/>
-          <br/>
-            <i>Validations</i>:<li>(self.isBrowserShortcutEnabled && !(self.address.contains('*') || self.address.contains('?'))) || (self.isBrowserShortcutEnabled == false): if isBrowserShortcutEnabled is set to true, then address can't be wildcard</li>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr><tr>
         <td><b>status</b></td>
         <td>object</td>
@@ -726,6 +776,13 @@ TwingateResourceSpec defines the desired state of TwingateResource
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#twingateresourcespecproxy">proxy</a></b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>securityPolicyId</b></td>
         <td>string</td>
         <td>
@@ -739,6 +796,16 @@ TwingateResourceSpec defines the desired state of TwingateResource
           syncLabels specifies whether the resource should sync the metadata labels as resource tags in the Twingate client.<br/>
           <br/>
             <i>Default</i>: true<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          The resource type<br/>
+          <br/>
+            <i>Enum</i>: Network, Kubernetes<br/>
+            <i>Default</i>: Network<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -773,8 +840,6 @@ protocols specifies the resource's protocol policies.
         <td>object</td>
         <td>
           tcp specifies the resource's TCP protocol policy.<br/>
-          <br/>
-            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED"): Can't specify port ranges for ALLOW_ALL policy.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -782,8 +847,6 @@ protocols specifies the resource's protocol policies.
         <td>object</td>
         <td>
           udp specifies the resource's UDP protocol policy.<br/>
-          <br/>
-            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED"): Can't specify port ranges for ALLOW_ALL policy.</li>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -940,6 +1003,83 @@ udp specifies the resource's UDP protocol policy.
           <br/>
             <i>Minimum</i>: 1<br/>
             <i>Maximum</i>: 65535<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResource.spec.proxy
+<sup><sup>[↩ Parent](#twingateresourcespec)</sup></sup>
+
+
+
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>address</b></td>
+        <td>string</td>
+        <td>
+          Address of the proxy.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>certificateAuthorityCert</b></td>
+        <td>string</td>
+        <td>
+          Base64-encoded certificate of the Certificate Authority issuing the proxy's TLS certificate.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#twingateresourcespecproxycertificateauthoritycertsecretref">certificateAuthorityCertSecretRef</a></b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResource.spec.proxy.certificateAuthorityCertSecretRef
+<sup><sup>[↩ Parent](#twingateresourcespecproxy)</sup></sup>
+
+
+
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the Secret object containing the certificate of the Certificate Authority issuing the proxy's TLS certificate.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace of the Secret object.<br/>
+          <br/>
+            <i>Default</i>: default<br/>
         </td>
         <td>false</td>
       </tr></tbody>
