@@ -8,7 +8,11 @@ Packages:
 
 Resource Types:
 
+- [TwingateCertificateAuthority](#twingatecertificateauthority)
+
 - [TwingateConnector](#twingateconnector)
+
+- [TwingateGateway](#twingategateway)
 
 - [TwingateGroup](#twingategroup)
 
@@ -18,6 +22,150 @@ Resource Types:
 
 
 
+
+## TwingateCertificateAuthority
+<sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
+
+
+
+
+
+
+TwingateCertificateAuthority represents a Certificate Authority in Twingate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+      <td><b>apiVersion</b></td>
+      <td>string</td>
+      <td>twingate.com/v1beta</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b>kind</b></td>
+      <td>string</td>
+      <td>TwingateCertificateAuthority</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td>object</td>
+      <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
+      <td>true</td>
+      </tr><tr>
+        <td><b><a href="#twingatecertificateauthorityspec">spec</a></b></td>
+        <td>object</td>
+        <td>
+          TwingateCertificateAuthoritySpec defines the desired state of TwingateCertificateAuthority<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>status</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateCertificateAuthority.spec
+<sup><sup>[↩ Parent](#twingatecertificateauthority)</sup></sup>
+
+
+
+TwingateCertificateAuthoritySpec defines the desired state of TwingateCertificateAuthority
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name used at creation if the Certificate Authority doesn't exist yet in Twingate.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: name is immutable</li>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#twingatecertificateauthorityspecsecretref">secretRef</a></b></td>
+        <td>object</td>
+        <td>
+          Reference to the kubernetes.io/tls Secret the CA's public certificate (ca.crt) is read from.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: secretRef is immutable</li>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>id</b></td>
+        <td>string</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          Type of the Certificate Authority. Only X509 is currently supported.<br/>
+          <br/>
+            <i>Enum</i>: X509<br/>
+            <i>Default</i>: X509<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateCertificateAuthority.spec.secretRef
+<sup><sup>[↩ Parent](#twingatecertificateauthorityspec)</sup></sup>
+
+
+
+Reference to the kubernetes.io/tls Secret the CA's public certificate (ca.crt) is read from.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the Secret object.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace of the Secret object.<br/>
+          <br/>
+            <i>Default</i>: default<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
 
 ## TwingateConnector
 <sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
@@ -51,7 +199,7 @@ TwingateConnector represents a Connector in Twingate.
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -60,6 +208,8 @@ TwingateConnector represents a Connector in Twingate.
         <td>object</td>
         <td>
           TwingateConnectorSpec defines the desired state of TwingateConnector<br/>
+          <br/>
+            <i>Validations</i>:<li>(!has(oldSelf.id) || self.id == oldSelf.id): id is immutable once set</li><li>(has(self.image) && !has(self.imagePolicy)) || (!has(self.image) && has(self.imagePolicy)) || (!has(self.image) && !has(self.imagePolicy)): Can define either `image` or `imagePolicy`, not both.</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -124,6 +274,8 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td>object</td>
         <td>
           ImagePolicy defines the image to use for the Connector and a schedule to keep it up to date.<br/>
+          <br/>
+            <i>Validations</i>:<li>self.provider != "google" || (self.provider == "google" && !has(self.repository)): Google provider requires specifying repository.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -287,6 +439,182 @@ ImagePolicy defines the image to use for the Connector and a schedule to keep it
       </tr></tbody>
 </table>
 
+## TwingateGateway
+<sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
+
+
+
+
+
+
+TwingateGateway represents a Gateway in Twingate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+      <td><b>apiVersion</b></td>
+      <td>string</td>
+      <td>twingate.com/v1beta</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b>kind</b></td>
+      <td>string</td>
+      <td>TwingateGateway</td>
+      <td>true</td>
+      </tr>
+      <tr>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
+      <td>object</td>
+      <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
+      <td>true</td>
+      </tr><tr>
+        <td><b><a href="#twingategatewayspec">spec</a></b></td>
+        <td>object</td>
+        <td>
+          TwingateGatewaySpec defines the desired state of TwingateGateway<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>status</b></td>
+        <td>object</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateGateway.spec
+<sup><sup>[↩ Parent](#twingategateway)</sup></sup>
+
+
+
+TwingateGatewaySpec defines the desired state of TwingateGateway
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b><a href="#twingategatewayspecserviceref">serviceRef</a></b></td>
+        <td>object</td>
+        <td>
+          Reference to the Service fronting the Gateway. The operator resolves the host from the Service and combines it with port into status.address.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#twingategatewayspecx509certificateauthorityref">x509CertificateAuthorityRef</a></b></td>
+        <td>object</td>
+        <td>
+          Reference to the TwingateCertificateAuthority whose X509 CA signs this Gateway's TLS certificates.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>id</b></td>
+        <td>string</td>
+        <td>
+          <br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateGateway.spec.serviceRef
+<sup><sup>[↩ Parent](#twingategatewayspec)</sup></sup>
+
+
+
+Reference to the Service fronting the Gateway. The operator resolves the host from the Service and combines it with port into status.address.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the Service object.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>port</b></td>
+        <td>integer</td>
+        <td>
+          Port the Gateway is reachable on.<br/>
+          <br/>
+            <i>Minimum</i>: 1<br/>
+            <i>Maximum</i>: 65535<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace of the Service object.<br/>
+          <br/>
+            <i>Default</i>: default<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateGateway.spec.x509CertificateAuthorityRef
+<sup><sup>[↩ Parent](#twingategatewayspec)</sup></sup>
+
+
+
+Reference to the TwingateCertificateAuthority whose X509 CA signs this Gateway's TLS certificates.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the TwingateCertificateAuthority object.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace of the TwingateCertificateAuthority object.<br/>
+          <br/>
+            <i>Default</i>: default<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
 ## TwingateGroup
 <sup><sup>[↩ Parent](#twingatecomv1beta )</sup></sup>
 
@@ -319,7 +647,7 @@ TwingateGroup represents a Group in Twingate.
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -406,7 +734,7 @@ TwingateResourceAccess represents a resource access policy in Twingate. It allow
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -449,6 +777,8 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>object</td>
         <td>
           Access policy applied to this access edge. Omitting the field or setting it to null clears any existing policy. Must be null when the principal is a ServiceAccount.<br/>
+          <br/>
+            <i>Validations</i>:<li>self.mode != 'AUTO_LOCK' || has(self.durationSeconds): durationSeconds is required when mode is AUTO_LOCK</li><li>self.mode != 'MANUAL' || !has(self.durationSeconds): durationSeconds must not be set when mode is MANUAL</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -474,6 +804,8 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>object</td>
         <td>
           groupRef specifies the TwingateGroup kubernetes object reference to provide access to.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: groupRef is immutable.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -488,6 +820,8 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>string</td>
         <td>
           principalId is the ID of the principal (Group/ServiceAccount) to provide access to the resource.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: principalId is immutable</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -495,6 +829,8 @@ TwingateResourceAccessSpec defines the desired state of TwingateResourceAccess
         <td>object</td>
         <td>
           resourceRef specifies the TwingateResource reference to provide access to.<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: resourceRef is immutable.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -604,6 +940,8 @@ principalExternalRef allows referencing a Principal (Group/ServiceAccount) by na
         <td>string</td>
         <td>
           Name of the external reference to match. (Note: name uniqueness is not enforce, if 2 entities match the same name, the first will be used)<br/>
+          <br/>
+            <i>Validations</i>:<li>self == oldSelf: principalExternalRef.name is immutable</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -612,6 +950,7 @@ principalExternalRef allows referencing a Principal (Group/ServiceAccount) by na
         <td>
           Type of the external reference.<br/>
           <br/>
+            <i>Validations</i>:<li>self == oldSelf: principalExternalRef.type is immutable</li>
             <i>Enum</i>: group, serviceAccount<br/>
         </td>
         <td>true</td>
@@ -684,7 +1023,7 @@ TwingateResource represents a resource in Twingate.
       <td>true</td>
       </tr>
       <tr>
-      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#objectmeta-v1-meta">metadata</a></b></td>
+      <td><b><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#objectmeta-v1-meta">metadata</a></b></td>
       <td>object</td>
       <td>Refer to the Kubernetes API documentation for the fields of the `metadata` field.</td>
       <td>true</td>
@@ -693,6 +1032,8 @@ TwingateResource represents a resource in Twingate.
         <td>object</td>
         <td>
           TwingateResourceSpec defines the desired state of TwingateResource<br/>
+          <br/>
+            <i>Validations</i>:<li>(self.isBrowserShortcutEnabled && !(self.address.contains('*') || self.address.contains('?'))) || (self.isBrowserShortcutEnabled == false): if isBrowserShortcutEnabled is set to true, then address can't be wildcard</li><li>(self.type == "Network" && !has(self.gatewayRef)) || ((self.type == "Kubernetes" || self.type == "WebApp") && has(self.gatewayRef)): Kubernetes and WebApp Resources require gatewayRef; Network Resources do not allow it</li><li>(self.type == "WebApp" && has(self.downstream) && has(self.upstream)) || (self.type != "WebApp" && !has(self.downstream) && !has(self.upstream)): WebApp Resource requires downstream and upstream; other Resource types allow neither</li><li>!has(self.requestHeaderRewrites) || self.type == "WebApp": requestHeaderRewrites can only be set for WebApp Resources</li><li>(self.isBrowserShortcutEnabled && self.type == "Network") || (self.isBrowserShortcutEnabled == false): isBrowserShortcutEnabled can only be set to true for Network Resources</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -744,6 +1085,20 @@ TwingateResourceSpec defines the desired state of TwingateResource
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#twingateresourcespecdownstream">downstream</a></b></td>
+        <td>object</td>
+        <td>
+          Downstream (client-facing) configuration for a WebApp Resource.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#twingateresourcespecgatewayref">gatewayRef</a></b></td>
+        <td>object</td>
+        <td>
+          Reference to the TwingateGateway this Kubernetes or WebApp Resource is served by.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>id</b></td>
         <td>string</td>
         <td>
@@ -776,10 +1131,10 @@ TwingateResourceSpec defines the desired state of TwingateResource
         </td>
         <td>false</td>
       </tr><tr>
-        <td><b><a href="#twingateresourcespecproxy">proxy</a></b></td>
-        <td>object</td>
+        <td><b><a href="#twingateresourcespecrequestheaderrewritesindex">requestHeaderRewrites</a></b></td>
+        <td>[]object</td>
         <td>
-          <br/>
+          HTTP headers to rewrite on requests to the upstream of a WebApp Resource.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -804,8 +1159,82 @@ TwingateResourceSpec defines the desired state of TwingateResource
         <td>
           The resource type<br/>
           <br/>
-            <i>Enum</i>: Network, Kubernetes<br/>
+            <i>Validations</i>:<li>self == oldSelf: Resource type is immutable</li>
+            <i>Enum</i>: Network, Kubernetes, WebApp<br/>
             <i>Default</i>: Network<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#twingateresourcespecupstream">upstream</a></b></td>
+        <td>object</td>
+        <td>
+          Upstream (target) configuration for a WebApp Resource.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResource.spec.downstream
+<sup><sup>[↩ Parent](#twingateresourcespec)</sup></sup>
+
+
+
+Downstream (client-facing) configuration for a WebApp Resource.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>port</b></td>
+        <td>integer</td>
+        <td>
+          The downstream port.<br/>
+          <br/>
+            <i>Minimum</i>: 1<br/>
+            <i>Maximum</i>: 65535<br/>
+        </td>
+        <td>true</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResource.spec.gatewayRef
+<sup><sup>[↩ Parent](#twingateresourcespec)</sup></sup>
+
+
+
+Reference to the TwingateGateway this Kubernetes or WebApp Resource is served by.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the TwingateGateway object.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace of the TwingateGateway object.<br/>
+          <br/>
+            <i>Default</i>: default<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -840,6 +1269,8 @@ protocols specifies the resource's protocol policies.
         <td>object</td>
         <td>
           tcp specifies the resource's TCP protocol policy.<br/>
+          <br/>
+            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED"): Can't specify port ranges for ALLOW_ALL policy.</li>
         </td>
         <td>false</td>
       </tr><tr>
@@ -847,6 +1278,8 @@ protocols specifies the resource's protocol policies.
         <td>object</td>
         <td>
           udp specifies the resource's UDP protocol policy.<br/>
+          <br/>
+            <i>Validations</i>:<li>(self.policy == "ALLOW_ALL" && size(self.ports) == 0) || (self.policy == "RESTRICTED"): Can't specify port ranges for ALLOW_ALL policy.</li>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1009,49 +1442,8 @@ udp specifies the resource's UDP protocol policy.
 </table>
 
 
-### TwingateResource.spec.proxy
+### TwingateResource.spec.requestHeaderRewrites[index]
 <sup><sup>[↩ Parent](#twingateresourcespec)</sup></sup>
-
-
-
-
-
-<table>
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Type</th>
-            <th>Description</th>
-            <th>Required</th>
-        </tr>
-    </thead>
-    <tbody><tr>
-        <td><b>address</b></td>
-        <td>string</td>
-        <td>
-          Address of the proxy.<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
-        <td><b>certificateAuthorityCert</b></td>
-        <td>string</td>
-        <td>
-          Base64-encoded certificate of the Certificate Authority issuing the proxy's TLS certificate.<br/>
-        </td>
-        <td>false</td>
-      </tr><tr>
-        <td><b><a href="#twingateresourcespecproxycertificateauthoritycertsecretref">certificateAuthorityCertSecretRef</a></b></td>
-        <td>object</td>
-        <td>
-          <br/>
-        </td>
-        <td>false</td>
-      </tr></tbody>
-</table>
-
-
-### TwingateResource.spec.proxy.certificateAuthorityCertSecretRef
-<sup><sup>[↩ Parent](#twingateresourcespecproxy)</sup></sup>
 
 
 
@@ -1070,17 +1462,45 @@ udp specifies the resource's UDP protocol policy.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the Secret object containing the certificate of the Certificate Authority issuing the proxy's TLS certificate.<br/>
+          The header name.<br/>
         </td>
         <td>true</td>
       </tr><tr>
-        <td><b>namespace</b></td>
+        <td><b>value</b></td>
         <td>string</td>
         <td>
-          Namespace of the Secret object.<br/>
-          <br/>
-            <i>Default</i>: default<br/>
+          The header value.<br/>
         </td>
-        <td>false</td>
+        <td>true</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateResource.spec.upstream
+<sup><sup>[↩ Parent](#twingateresourcespec)</sup></sup>
+
+
+
+Upstream (target) configuration for a WebApp Resource.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>port</b></td>
+        <td>integer</td>
+        <td>
+          The upstream port.<br/>
+          <br/>
+            <i>Minimum</i>: 1<br/>
+            <i>Maximum</i>: 65535<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
