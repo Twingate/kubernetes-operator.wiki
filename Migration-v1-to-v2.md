@@ -12,7 +12,7 @@ v2 of the operator drops two long-deprecated features. This guide covers what ch
 * `twingate.com/resource-securityPolicyId` -> `resource.twingate.com/securityPolicyId`
 * `twingate.com/resource-syncLabels` -> `resource.twingate.com/syncLabels`
 
-**Kubernetes proxy removed.** The `spec.proxy` field on `TwingateResource` is gone. Kubernetes resources now bind to a Gateway with `spec.gatewayRef` (see [[Identity Firewall|Guide-Identity-Firewall#kubernetes-resources]]), and `type: Kubernetes` can no longer be created by annotating a `Service`. The bundled gateway subchart is what exposes in-cluster Kubernetes access.
+**Kubernetes proxy removed.** The `spec.proxy` field on `TwingateResource` is gone. Kubernetes resources now bind to a Gateway with `spec.gatewayRef` (see [[Identity Firewall|Guide-Identity-Firewall#kubernetes-resources]]), and `type: Kubernetes` can no longer be created by annotating a `Service`. The bundled gateway subchart is what exposes in-cluster Kubernetes access, and its `values.yaml` restructured too: the annotation-based `twingate.resource.extraAnnotations` block is replaced by `twingateOperator.gateway.*` and `twingateOperator.kubernetesResource.*` fields (see step 4 below, and the Gateway wiki's [Migration](https://github.com/Twingate/gateway/wiki/Migration) page).
 
 ## Before you upgrade
 
@@ -49,7 +49,9 @@ helm pull oci://ghcr.io/twingate/helmcharts/twingate-operator --untar
 kubectl apply -f twingate-operator/crds/
 ```
 
-4. **Upgrade the operator and re-enable the gateway subchart.** Set `gateway.enabled: true` again and run the Helm upgrade. Without `--version`, this installs the latest published chart:
+4. **Upgrade the operator and re-enable the gateway subchart.** Set `gateway.enabled: true` again, but also restructure the subchart's values. The chart now renders the Gateway custom resources directly instead of annotating the Gateway `Service`, so the old `gateway.twingate.resource.extraAnnotations` block is replaced by `gateway.twingateOperator.gateway.*` and `gateway.twingateOperator.kubernetesResource.*`.
+
+   Before (v1 subchart, annotation-based):
 
 ```yaml
 # values.yaml
@@ -62,10 +64,46 @@ gateway:
   enabled: true
   twingate:
     network: "<network slug>"
+    resource:
+      enabled: true
+      extraAnnotations:
+        resource.twingate.com/name: "My Kubernetes Cluster"
+        resource.twingate.com/alias: "my-k8s-cluster.int"
 ```
+
+   After (v2 subchart, resource fields):
+
+```yaml
+# values.yaml
+twingateOperator:
+  network: "<network slug>"
+  apiKey: "<api key>"
+  remoteNetworkId: "<remote network id>"
+
+gateway:
+  enabled: true
+  twingate:
+    network: "<network slug>"
+  twingateOperator:
+    gateway:
+      enabled: true
+    kubernetesResource:
+      enabled: true
+      name: "My Kubernetes Cluster"
+      alias: "my-k8s-cluster.int"
+```
+
+   What moved:
+
+   * `gateway.twingate.resource.enabled` splits into two toggles: `gateway.twingateOperator.gateway.enabled` renders the Gateway, and `gateway.twingateOperator.kubernetesResource.enabled` renders the in-cluster Kubernetes resource (which requires the Gateway toggle).
+   * The `resource.twingate.com/*` annotations under `gateway.twingate.resource.extraAnnotations` become fields under `gateway.twingateOperator.kubernetesResource` (`name`, `alias`, `securityPolicyId`, and so on). Any `TwingateResource` spec field passes through directly.
+
+   See the Gateway wiki's [Migration](https://github.com/Twingate/gateway/wiki/Migration) page for the full list of subchart value changes.
+
+   Run the Helm upgrade. Without `--version`, this installs the latest published chart:
 
 ```bash
 helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait -f ./values.yaml
 ```
 
-The gateway subchart re-provisions in-cluster Kubernetes access under the new Gateway model. Re-declare any hand-authored Kubernetes resources with `gatewayRef` instead of `proxy`.
+The gateway subchart re-provisions in-cluster Kubernetes access under the new Gateway model. The in-cluster `TwingateResource` keeps the name `<release>-gateway-resource`, so existing `TwingateResourceAccess` references resolve again once it is recreated. Re-declare any hand-authored Kubernetes resources with `gatewayRef` instead of `proxy`.
