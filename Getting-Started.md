@@ -92,7 +92,7 @@ spec:
   alias: foo.local
 ```
 
-(Instead of working directly with `TwingateResource` object you can also [annotate the service](https://github.com/Twingate/kubernetes-operator/wiki/User-Guide#exposing-a-cluster-workload-by-annotating-an-existing-service) and have the operator create the resource for you)
+(Instead of working directly with `TwingateResource` object you can also [annotate the service](https://github.com/Twingate/kubernetes-operator/wiki/Guide-Resource-Management#annotating-a-service) and have the operator create the resource for you)
 
 Now, lets also configure who can access this resource using `TwingateResourceAccess`.
 `TwingateResourceAccess` expects a `principal` which is a Group\ServiceAccount that we want to give access to.
