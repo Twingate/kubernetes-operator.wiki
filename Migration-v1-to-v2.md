@@ -41,7 +41,7 @@ twingateOperator:
   remoteNetworkId: "<remote network id>"
 
 gateway:
-  enabled: false
+  enabled: false # disable the subchart so in-cluster access can be recreated under the Gateway model
 ```
 
 2. **Delete manual Kubernetes resources.** Delete any `TwingateResource` of `type: Kubernetes` you created by hand. In v1 these all use the now-removed `spec.proxy` field, so they must be deleted before upgrading and re-created under the Gateway model (step 4).
@@ -55,7 +55,7 @@ kubectl apply -f twingate-operator/crds/
 
 4. **Upgrade the operator and re-enable the gateway subchart.** Set `gateway.enabled: true` again, but also restructure the subchart's values. The chart now renders the Gateway custom resources directly instead of annotating the Gateway `Service`, so the old `gateway.twingate.resource.extraAnnotations` block is replaced by `gateway.twingateOperator.gateway.*` and `gateway.twingateOperator.kubernetesResource.*`.
 
-   Before (v1 subchart, annotation-based):
+Before (v1 subchart, annotation-based):
 
 ```yaml
 # values.yaml
@@ -68,6 +68,7 @@ gateway:
   enabled: true
   twingate:
     network: "<network slug>"
+    # v1: Kubernetes resource configured via annotations here; removed in v2
     resource:
       enabled: true
       extraAnnotations:
@@ -75,7 +76,7 @@ gateway:
         resource.twingate.com/alias: "my-k8s-cluster.int"
 ```
 
-   After (v2 subchart, resource fields):
+After (v2 subchart, resource fields):
 
 ```yaml
 # values.yaml
@@ -88,6 +89,7 @@ gateway:
   enabled: true
   twingate:
     network: "<network slug>"
+  # v2: replaces the v1 twingate.resource block
   twingateOperator:
     gateway:
       enabled: true
@@ -97,12 +99,12 @@ gateway:
       alias: "my-k8s-cluster.int"
 ```
 
-   What moved:
+What moved:
 
-   * `gateway.twingate.resource.enabled` splits into two toggles: `gateway.twingateOperator.gateway.enabled` renders the Gateway, and `gateway.twingateOperator.kubernetesResource.enabled` renders the in-cluster Kubernetes resource (which requires the Gateway toggle).
-   * The `resource.twingate.com/*` annotations under `gateway.twingate.resource.extraAnnotations` become fields under `gateway.twingateOperator.kubernetesResource` (`name`, `alias`, `securityPolicyId`, and so on). Any `TwingateResource` spec field passes through directly.
+* `gateway.twingate.resource.enabled` splits into two toggles: `gateway.twingateOperator.gateway.enabled` renders the Gateway, and `gateway.twingateOperator.kubernetesResource.enabled` renders the in-cluster Kubernetes resource (which requires the Gateway toggle).
+* The `resource.twingate.com/*` annotations under `gateway.twingate.resource.extraAnnotations` become fields under `gateway.twingateOperator.kubernetesResource` (`name`, `alias`, `securityPolicyId`, and so on). Any `TwingateResource` spec field passes through directly.
 
-   Run the Helm upgrade. Without `--version`, this installs the latest published chart:
+Run the Helm upgrade. Without `--version`, this installs the latest published chart:
 
 ```bash
 helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait -f ./values.yaml
