@@ -12,7 +12,11 @@ v2 of the operator drops two long-deprecated features. This guide covers what ch
 * `twingate.com/resource-securityPolicyId` -> `resource.twingate.com/securityPolicyId`
 * `twingate.com/resource-syncLabels` -> `resource.twingate.com/syncLabels`
 
-**Kubernetes proxy removed.** The `spec.proxy` field on `TwingateResource` is gone. Kubernetes resources now bind to a Gateway with `spec.gatewayRef` (see [[Identity Firewall|Guide-Identity-Firewall#kubernetes-resources]]), and `type: Kubernetes` can no longer be created by annotating a `Service`. The bundled gateway subchart is what exposes in-cluster Kubernetes access, and its `values.yaml` restructured too: the annotation-based `twingate.resource.extraAnnotations` block is replaced by `twingateOperator.gateway.*` and `twingateOperator.kubernetesResource.*` fields (see step 4 below, and the Gateway wiki's [Migration](https://github.com/Twingate/gateway/wiki/Migration) page).
+**Kubernetes proxy removed.**
+
+* The `spec.proxy` field on `TwingateResource` is gone. Kubernetes resources now bind to a Gateway with `spec.gatewayRef` (see [[Identity Firewall|Guide-Identity-Firewall#kubernetes-resources]]).
+* `type: Kubernetes` can no longer be created by annotating a `Service`.
+* The bundled gateway subchart (which exposes in-cluster Kubernetes access) restructured its `values.yaml`: the annotation-based `twingate.resource.extraAnnotations` block is replaced by `twingateOperator.gateway.*` and `twingateOperator.kubernetesResource.*` fields (see step 4 below).
 
 ## Before you upgrade
 
@@ -97,8 +101,6 @@ gateway:
 
    * `gateway.twingate.resource.enabled` splits into two toggles: `gateway.twingateOperator.gateway.enabled` renders the Gateway, and `gateway.twingateOperator.kubernetesResource.enabled` renders the in-cluster Kubernetes resource (which requires the Gateway toggle).
    * The `resource.twingate.com/*` annotations under `gateway.twingate.resource.extraAnnotations` become fields under `gateway.twingateOperator.kubernetesResource` (`name`, `alias`, `securityPolicyId`, and so on). Any `TwingateResource` spec field passes through directly.
-
-   See the Gateway wiki's [Migration](https://github.com/Twingate/gateway/wiki/Migration) page for the full list of subchart value changes.
 
    Run the Helm upgrade. Without `--version`, this installs the latest published chart:
 
