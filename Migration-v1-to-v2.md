@@ -1,4 +1,4 @@
-v2 of the operator drops two long-deprecated features. This guide covers what changed and the upgrade path.
+v2 of the operator drops two long-deprecated features and changes how object references resolve namespaces. This guide covers what changed and the upgrade path.
 
 ## What changed
 
@@ -18,18 +18,30 @@ v2 of the operator drops two long-deprecated features. This guide covers what ch
 * `type: Kubernetes` can no longer be created by annotating a `Service`.
 * The bundled gateway subchart (which exposes in-cluster Kubernetes access) restructured its `values.yaml`: the annotation-based `twingate.resource.extraAnnotations` block is replaced by `twingateOperator.gateway.*` and `twingateOperator.kubernetesResource.*` fields (see step 4 below).
 
+**Object references resolve in their own namespace.** A reference that omits `namespace` now resolves in the declaring resource's namespace instead of `default`, following Kubernetes convention. Only references that relied on that fallback to reach the `default` namespace from a resource living elsewhere are affected, and of the reference fields only `TwingateResourceAccess`'s `resourceRef` and `groupRef` existed in v1:
+
+* `resourceRef` had no `namespace` default in the v1 CRD, so nothing is stored on existing objects and resolution changes as soon as the new CRDs are applied. It is immutable, so an affected `TwingateResourceAccess` has to be deleted and recreated with an explicit `namespace`.
+* `groupRef` defaulted to `namespace: default` in the v1 CRD, so existing objects have that value persisted and keep resolving to `default`. Only objects created after the new CRDs are applied follow the new behavior.
+
+> [!NOTE]
+> `resourceRef` and `groupRef` are immutable as a whole, so removing an explicit `namespace: default` from an existing `TwingateResourceAccess` is rejected. Leave existing objects as they are, or delete and recreate them.
+
 ## Before you upgrade
 
-Rename any legacy annotations on your `Service` objects to the `resource.twingate.com*` form using the mapping above. Do this while still on v1 so nothing breaks during the upgrade.
+Do the following, as they apply to you, while still on v1 so nothing breaks during the upgrade.
 
-For most users this is the whole migration: rename the annotations, then upgrade normally. The **Upgrade path** below is only needed if you use the bundled gateway subchart or created `type: Kubernetes` resources by hand.
+1. **Rename legacy annotations.** Rename any legacy annotations on your `Service` objects to the `resource.twingate.com*` form using the mapping above.
+
+2. **Pin cross-namespace `resourceRef` references.** If a `TwingateResourceAccess` outside the `default` namespace references a `TwingateResource` in `default` without naming it, delete it and recreate it with an explicit `resourceRef.namespace`. `resourceRef` is immutable, so it cannot be patched in place, and the principal loses access to the resource until the object is back. Recreate it while still on v1 so `groupRef` keeps its stored `namespace: default`. If you instead recreate it after applying the v2 CRDs, set `groupRef.namespace` explicitly whenever the `TwingateGroup` is not in the `TwingateResourceAccess`'s own namespace.
+
+For most users this is the whole migration: make these two changes, apply the new CRDs (step 3 below, required for every upgrade), then upgrade normally. The rest of the **Upgrade path** is only needed if you use the bundled gateway subchart or created `type: Kubernetes` resources by hand.
 
 ## Upgrade path
 
-Follow these steps only if you use the bundled gateway subchart or hand-authored `type: Kubernetes` resources. Otherwise you are done after renaming the annotations above.
+Applying the new CRDs (step 3) is part of every upgrade. The other steps in this section are only for the bundled gateway subchart and hand-authored `type: Kubernetes` resources; if you use neither, you are done after the two pre-upgrade steps and the CRD apply.
 
 > [!WARNING]
-> Twingate access to the cluster's Kubernetes API is interrupted for the duration of this migration: it goes down when you disable the gateway subchart (step 1) and returns once it is re-provisioned under the Gateway model (step 4). Plan a maintenance window. Network resources reached through a Connector are unaffected.
+> Twingate access to the cluster's Kubernetes API is interrupted for the duration of this migration: it goes down when the v1 Kubernetes resources are removed (step 1 for the bundled gateway subchart, step 2 for hand-authored ones) and returns once they are re-provisioned under the Gateway model (step 4). Plan a maintenance window. Network resources reached through a Connector are unaffected.
 
 1. **Disable the gateway subchart.** Set `gateway.enabled: false` and upgrade. This removes the in-cluster Kubernetes access resource so it can be recreated cleanly under the new model.
 

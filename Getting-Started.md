@@ -107,7 +107,6 @@ metadata:
 spec:
   resourceRef:
     name: foo
-    namespace: default
   principalExternalRef:
     type: group
     name: DevOps Engineers

@@ -53,7 +53,6 @@ metadata:
 spec:
   resourceRef:
     name: my-resource
-    namespace: default
   principalExternalRef:
     type: group
     name: DevOps Engineers

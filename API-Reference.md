@@ -159,9 +159,7 @@ Reference to the kubernetes.io/tls Secret the CA's public certificate (ca.crt) i
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace of the Secret object.<br/>
-          <br/>
-            <i>Default</i>: default<br/>
+          Namespace of the Secret object. Defaults to the TwingateCertificateAuthority's own namespace when omitted.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -209,7 +207,7 @@ TwingateConnector represents a Connector in Twingate.
         <td>
           TwingateConnectorSpec defines the desired state of TwingateConnector<br/>
           <br/>
-            <i>Validations</i>:<li>(!has(oldSelf.id) || self.id == oldSelf.id): id is immutable once set</li><li>(has(self.image) && !has(self.imagePolicy)) || (!has(self.image) && has(self.imagePolicy)) || (!has(self.image) && !has(self.imagePolicy)): Can define either `image` or `imagePolicy`, not both.</li>
+            <i>Validations</i>:<li>(!has(oldSelf.id) || self.id == oldSelf.id): id is immutable once set</li><li>(!has(oldSelf.remoteNetworkId) || self.remoteNetworkId == oldSelf.remoteNetworkId): remoteNetworkId is immutable once set</li><li>(has(self.image) && !has(self.imagePolicy)) || (!has(self.image) && has(self.imagePolicy)) || (!has(self.image) && !has(self.imagePolicy)): Can define either `image` or `imagePolicy`, not both.</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -324,6 +322,13 @@ TwingateConnectorSpec defines the desired state of TwingateConnector
         <td>object</td>
         <td>
           Extra labels to add to the Connector Deployment's pod template at `.spec.template.metadata.labels`.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>remoteNetworkId</b></td>
+        <td>string</td>
+        <td>
+          ID of the Twingate Remote Network this Connector belongs to. Overrides the operator-wide default (TWINGATE_REMOTE_NETWORK_ID). Immutable once set.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -571,9 +576,7 @@ Reference to the Service fronting the Gateway. The operator resolves the host fr
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace of the Service object.<br/>
-          <br/>
-            <i>Default</i>: default<br/>
+          Namespace of the Service object. Defaults to the TwingateGateway's own namespace when omitted.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -607,9 +610,7 @@ Reference to the TwingateCertificateAuthority whose X509 CA signs this Gateway's
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace of the TwingateCertificateAuthority object.<br/>
-          <br/>
-            <i>Default</i>: default<br/>
+          Namespace of the TwingateCertificateAuthority object. Defaults to the TwingateGateway's own namespace when omitted.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -910,9 +911,7 @@ groupRef specifies the TwingateGroup kubernetes object reference to provide acce
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace of TwingateGroup object.<br/>
-          <br/>
-            <i>Default</i>: default<br/>
+          Namespace of the TwingateGroup object. Defaults to the TwingateResourceAccess's own namespace when omitted.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -985,7 +984,7 @@ resourceRef specifies the TwingateResource reference to provide access to.
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace of the resource.<br/>
+          Namespace of the TwingateResource object. Defaults to the TwingateResourceAccess's own namespace when omitted.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1033,7 +1032,7 @@ TwingateResource represents a resource in Twingate.
         <td>
           TwingateResourceSpec defines the desired state of TwingateResource<br/>
           <br/>
-            <i>Validations</i>:<li>(self.isBrowserShortcutEnabled && !(self.address.contains('*') || self.address.contains('?'))) || (self.isBrowserShortcutEnabled == false): if isBrowserShortcutEnabled is set to true, then address can't be wildcard</li><li>(self.type == "Network" && !has(self.gatewayRef)) || ((self.type == "Kubernetes" || self.type == "WebApp") && has(self.gatewayRef)): Kubernetes and WebApp Resources require gatewayRef; Network Resources do not allow it</li><li>(self.type == "WebApp" && has(self.downstream) && has(self.upstream)) || (self.type != "WebApp" && !has(self.downstream) && !has(self.upstream)): WebApp Resource requires downstream and upstream; other Resource types allow neither</li><li>!has(self.requestHeaderRewrites) || self.type == "WebApp": requestHeaderRewrites can only be set for WebApp Resources</li><li>(self.isBrowserShortcutEnabled && self.type == "Network") || (self.isBrowserShortcutEnabled == false): isBrowserShortcutEnabled can only be set to true for Network Resources</li>
+            <i>Validations</i>:<li>(self.isBrowserShortcutEnabled && !(self.address.contains('*') || self.address.contains('?'))) || (self.isBrowserShortcutEnabled == false): if isBrowserShortcutEnabled is set to true, then address can't be wildcard</li><li>(self.type == "Network" && !has(self.gatewayRef)) || ((self.type == "Kubernetes" || self.type == "WebApp") && has(self.gatewayRef)): Kubernetes and WebApp Resources require gatewayRef; Network Resources do not allow it</li><li>(self.type == "WebApp" && has(self.downstream) && has(self.upstream)) || (self.type != "WebApp" && !has(self.downstream) && !has(self.upstream)): WebApp Resource requires downstream and upstream; other Resource types allow neither</li><li>!has(self.requestHeaderRewrites) || self.type == "WebApp": requestHeaderRewrites can only be set for WebApp Resources</li><li>(self.isBrowserShortcutEnabled && self.type == "Network") || (self.isBrowserShortcutEnabled == false): isBrowserShortcutEnabled can only be set to true for Network Resources</li><li>(!has(oldSelf.remoteNetworkId) || self.remoteNetworkId == oldSelf.remoteNetworkId): remoteNetworkId is immutable once set</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -1128,6 +1127,13 @@ TwingateResourceSpec defines the desired state of TwingateResource
         <td>object</td>
         <td>
           protocols specifies the resource's protocol policies.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>remoteNetworkId</b></td>
+        <td>string</td>
+        <td>
+          ID of the Twingate Remote Network this Resource belongs to. Overrides the operator-wide default (TWINGATE_REMOTE_NETWORK_ID). Immutable once set.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -1232,9 +1238,7 @@ Reference to the TwingateGateway this Kubernetes or WebApp Resource is served by
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace of the TwingateGateway object.<br/>
-          <br/>
-            <i>Default</i>: default<br/>
+          Namespace of the TwingateGateway object. Defaults to the TwingateResource's own namespace when omitted.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
