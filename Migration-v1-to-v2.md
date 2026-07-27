@@ -4,13 +4,15 @@ v2 of the operator drops two long-deprecated features and changes how object ref
 
 **Legacy Service annotations removed.** The old `twingate.com/resource*` annotations no longer work; use the `resource.twingate.com*` form. The mapping is:
 
-* `twingate.com/resource` -> `resource.twingate.com`
-* `twingate.com/resource-name` -> `resource.twingate.com/name`
-* `twingate.com/resource-alias` -> `resource.twingate.com/alias`
-* `twingate.com/resource-isVisible` -> `resource.twingate.com/isVisible`
-* `twingate.com/resource-isBrowserShortcutEnabled` -> `resource.twingate.com/isBrowserShortcutEnabled`
-* `twingate.com/resource-securityPolicyId` -> `resource.twingate.com/securityPolicyId`
-* `twingate.com/resource-syncLabels` -> `resource.twingate.com/syncLabels`
+| v1 (removed) | v2 |
+| --- | --- |
+| `twingate.com/resource` | `resource.twingate.com` |
+| `twingate.com/resource-name` | `resource.twingate.com/name` |
+| `twingate.com/resource-alias` | `resource.twingate.com/alias` |
+| `twingate.com/resource-isVisible` | `resource.twingate.com/isVisible` |
+| `twingate.com/resource-isBrowserShortcutEnabled` | `resource.twingate.com/isBrowserShortcutEnabled` |
+| `twingate.com/resource-securityPolicyId` | `resource.twingate.com/securityPolicyId` |
+| `twingate.com/resource-syncLabels` | `resource.twingate.com/syncLabels` |
 
 **Kubernetes proxy removed.**
 
@@ -20,8 +22,8 @@ v2 of the operator drops two long-deprecated features and changes how object ref
 
 **Object references resolve in their own namespace.** A reference that omits `namespace` now resolves in the declaring resource's namespace instead of `default`, following Kubernetes convention. Only references that relied on that fallback to reach the `default` namespace from a resource living elsewhere are affected, and of the reference fields only `TwingateResourceAccess`'s `resourceRef` and `groupRef` existed in v1:
 
-* `resourceRef` had no `namespace` default in the v1 CRD, so nothing is stored on existing objects and resolution changes as soon as the new CRDs are applied. It is immutable, so an affected `TwingateResourceAccess` has to be deleted and recreated with an explicit `namespace`.
-* `groupRef` defaulted to `namespace: default` in the v1 CRD, so existing objects have that value persisted and keep resolving to `default`. Only objects created after the new CRDs are applied follow the new behavior.
+* `resourceRef` had no `namespace` default in the v1 CRD; the fallback to `default` came from the operator itself, so nothing is stored on existing objects and resolution changes as soon as the v2 operator is running. It is immutable, so an affected `TwingateResourceAccess` has to be deleted and recreated with an explicit `namespace`.
+* `groupRef` defaulted to `namespace: default` in the v1 CRD, so existing objects have that value persisted and keep resolving to `default` no matter which operator version is running. The new behavior needs both the new CRDs, which stop the API server injecting `namespace: default` on write, and the v2 operator; it applies only to objects created once both are in place.
 
 > [!NOTE]
 > `resourceRef` and `groupRef` are immutable as a whole, so removing an explicit `namespace: default` from an existing `TwingateResourceAccess` is rejected. Leave existing objects as they are, or delete and recreate them.
@@ -41,7 +43,7 @@ For most users this is the whole migration: make these two changes, apply the ne
 Applying the new CRDs (step 3) is part of every upgrade. The other steps in this section are only for the bundled gateway subchart and hand-authored `type: Kubernetes` resources; if you use neither, you are done after the two pre-upgrade steps and the CRD apply.
 
 > [!WARNING]
-> Twingate access to the cluster's Kubernetes API is interrupted for the duration of this migration: it goes down when the v1 Kubernetes resources are removed (step 1 for the bundled gateway subchart, step 2 for hand-authored ones) and returns once they are re-provisioned under the Gateway model (step 4). Plan a maintenance window. Network resources reached through a Connector are unaffected.
+> Twingate access to the cluster's Kubernetes API is interrupted for the duration of this migration: it goes down when the v1 Kubernetes resources are removed (step 1 for the bundled gateway subchart, step 2 for hand-authored ones) and returns once they are re-provisioned under the Gateway model (step 4 for the bundled gateway subchart, step 5 for hand-authored ones). Plan a maintenance window. Network resources reached through a Connector are unaffected.
 
 1. **Disable the gateway subchart.** Set `gateway.enabled: false` and upgrade. This removes the in-cluster Kubernetes access resource so it can be recreated cleanly under the new model.
 
@@ -56,7 +58,7 @@ gateway:
   enabled: false # disable the subchart so in-cluster access can be recreated under the Gateway model
 ```
 
-2. **Delete manual Kubernetes resources.** Delete any `TwingateResource` of `type: Kubernetes` you created by hand. In v1 these all use the now-removed `spec.proxy` field, so they must be deleted before upgrading and re-created under the Gateway model (step 4).
+2. **Delete manual Kubernetes resources.** Delete any `TwingateResource` of `type: Kubernetes` you created by hand. In v1 these all use the now-removed `spec.proxy` field, so they must be deleted before upgrading and re-created under the Gateway model (step 5).
 
 3. **Apply the new CRDs.** Helm does not upgrade CRDs, and they are not published on their own; they ship inside the chart, so you must apply them yourself or the new fields and validations will be missing. Pull the same chart you are about to install and apply the CRDs from its `crds/` directory so they match the chart version:
 
@@ -122,4 +124,19 @@ Run the Helm upgrade. Without `--version`, this installs the latest published ch
 helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait -f ./values.yaml
 ```
 
-The gateway subchart re-provisions in-cluster Kubernetes access under the new Gateway model. The in-cluster `TwingateResource` keeps the name `<release>-gateway-resource`, so existing `TwingateResourceAccess` references resolve again once it is recreated. Re-declare any hand-authored Kubernetes resources with `gatewayRef` instead of `proxy`.
+The gateway subchart re-provisions in-cluster Kubernetes access under the new Gateway model. The in-cluster `TwingateResource` keeps the name `<release>-gateway-resource`, so existing `TwingateResourceAccess` references resolve again once it is recreated.
+
+5. **Re-declare hand-authored Kubernetes resources.** Only if you deleted any in step 2. Re-create each `TwingateResource` of `type: Kubernetes`, binding it to a `TwingateGateway` with `spec.gatewayRef` in place of the removed `spec.proxy` field (see [[Identity Firewall|Guide-Identity-Firewall#kubernetes-resources]]).
+
+```yaml
+apiVersion: twingate.com/v1beta
+kind: TwingateResource
+metadata:
+  name: my-cluster
+spec:
+  type: Kubernetes
+  name: My Cluster
+  address: kubernetes.default.svc.cluster.local
+  gatewayRef:
+    name: my-gateway
+```
