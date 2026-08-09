@@ -9,12 +9,12 @@ Throughout this page, a `TwingateResource` is the Kubernetes object and a Twinga
 
 | If your install has | What you have to do | Access impact |
 | --- | --- | --- |
-| Any install | Apply the new CRDs, then run `helm upgrade`: [Upgrade to v2](#upgrade-to-v2) | None |
-| The bundled gateway subchart (`gateway.enabled: true`) | Upgrade through v1.3 first, then restructure the subchart values: [Upgrade to v2](#upgrade-to-v2) | None |
-| The bundled gateway subchart, and you cannot reach v1.3 | Disable the subchart, delete the in-cluster Kubernetes resource, then re-provision it: [If you cannot upgrade through v1.3](#if-you-cannot-upgrade-through-v13) | Kubernetes API access is down until it is re-provisioned |
-| A hand-authored `TwingateResource` of `type: Kubernetes` | Bind it to a `TwingateGateway` by patching `spec.gatewayRef` onto it: [If you hand-authored Kubernetes resources](#if-you-hand-authored-kubernetes-resources) | None |
-| A `TwingateResourceAccess` outside the `default` namespace whose `resourceRef` omits `namespace` | Delete it and recreate it with an explicit `resourceRef.namespace`, while still on v1: [Before you upgrade](#before-you-upgrade), step 1. `groupRef` needs no action ([why](#namespace-resolution)) | That grant is down between the delete and the recreate |
-| Legacy `twingate.com/resource*` annotations on a `Service` | Rename them to the `resource.twingate.com*` form, while still on v1: [Before you upgrade](#before-you-upgrade), step 2 | `Network` resources are interrupted until the replacement reconciles |
+| Any install | Apply the new CRDs, then run `helm upgrade` | None |
+| The bundled gateway subchart (`gateway.enabled: true`) | [Upgrade through v1.3 first, then restructure the subchart values](#upgrade-to-v2) | None |
+| The bundled gateway subchart, and you cannot reach v1.3 | [Disable the subchart, delete the in-cluster Kubernetes resource, then re-provision it](#if-you-cannot-upgrade-through-v13) | Kubernetes API access is down until it is re-provisioned |
+| A hand-authored `TwingateResource` of `type: Kubernetes` | [Bind it to a `TwingateGateway` by patching `spec.gatewayRef` onto it](#if-you-hand-authored-kubernetes-resources) | None |
+| A `TwingateResourceAccess` outside the `default` namespace whose `resourceRef` omits `namespace` | [Delete it and recreate it with an explicit `resourceRef.namespace`](#before-you-upgrade), while still on v1 (step 1) | That grant is down between the delete and the recreate |
+| Legacy `twingate.com/resource*` annotations on a `Service` | [Rename them to the `resource.twingate.com*` form](#before-you-upgrade), while still on v1 (step 2) | `Network` resources are interrupted until the replacement reconciles |
 
 ## What changed
 
@@ -35,7 +35,7 @@ Applying the new CRDs does not rewrite stored objects, but from that point a Kub
 
 A reference that omits `namespace` now resolves in the declaring object's namespace instead of the `default` namespace, following Kubernetes convention. On a `TwingateResourceAccess`:
 
-* **`resourceRef` has to be fixed.** It carried no default in the v1 CRD, so nothing is stored on existing objects and resolution moves the moment the v2 operator runs, silently granting or withdrawing access. Pin it while still on v1: [Before you upgrade](#before-you-upgrade), step 1.
+* **`resourceRef` has to be fixed.** It carried no default in the v1 CRD, so nothing is stored on existing objects and resolution moves the moment the v2 operator runs, silently granting or withdrawing access. Pin it while still on v1, in [Before you upgrade](#before-you-upgrade), step 1.
 * **`groupRef` needs no action.** The v1 CRD stored `namespace: default` on every object, so it keeps resolving to the `default` namespace no matter which namespace the `TwingateResourceAccess` is in.
 
 See [Namespace resolution](#namespace-resolution) for the detail.
