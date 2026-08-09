@@ -9,12 +9,12 @@ Throughout this page, a `TwingateResource` is the Kubernetes object and a Twinga
 
 | If your install has | What you have to do | Access impact |
 | --- | --- | --- |
-| **Any install** | Apply the new CRDs, then run `helm upgrade`: [Upgrade to v2](#upgrade-to-v2) | None |
-| **The bundled gateway subchart** (`gateway.enabled: true`) | Upgrade through v1.3 first, then restructure the subchart values: [Upgrade to v2](#upgrade-to-v2) | None. The subchart takes over the in-cluster Kubernetes resource instead of re-creating it, so nothing is deprovisioned |
-| **The bundled gateway subchart, and you cannot reach v1.3** | Disable the subchart, delete the in-cluster Kubernetes resource, then re-provision it: [If you cannot upgrade through v1.3](#if-you-cannot-upgrade-through-v13) | Twingate access to the cluster's Kubernetes API is down from the moment the subchart is disabled until the upgrade re-provisions it. Plan a maintenance window |
-| **A hand-authored `TwingateResource` of `type: Kubernetes`** | Bind it to a `TwingateGateway` by patching `spec.gatewayRef` onto it: [If you hand-authored Kubernetes resources](#if-you-hand-authored-kubernetes-resources) | None. Patching the existing object keeps its `spec.id`, so its Twingate Resource is updated rather than replaced |
-| **A `TwingateResourceAccess` outside the `default` namespace whose `resourceRef` omits `namespace`** | Delete it and recreate it with an explicit `resourceRef.namespace`, while still on v1: [Before you upgrade](#before-you-upgrade), step 1. `groupRef` needs no action ([why](#namespace-resolution)) | `resourceRef` is immutable, so the principal loses access to that resource between the delete and the recreate. The `TwingateResource` itself is untouched, so any other grant on it keeps working |
-| **Legacy `twingate.com/resource*` annotations on a `Service`** | Rename them to the `resource.twingate.com*` form, while still on v1: [Before you upgrade](#before-you-upgrade), step 2 | On `Network` resources the generated `TwingateResource` is replaced, so its Twingate Resource is deprovisioned and a new one is registered under a new `spec.id`. Access through it is interrupted until the replacement reconciles |
+| Any install | Apply the new CRDs, then run `helm upgrade`: [Upgrade to v2](#upgrade-to-v2) | None |
+| The bundled gateway subchart (`gateway.enabled: true`) | Upgrade through v1.3 first, then restructure the subchart values: [Upgrade to v2](#upgrade-to-v2) | None |
+| The bundled gateway subchart, and you cannot reach v1.3 | Disable the subchart, delete the in-cluster Kubernetes resource, then re-provision it: [If you cannot upgrade through v1.3](#if-you-cannot-upgrade-through-v13) | Kubernetes API access is down until it is re-provisioned |
+| A hand-authored `TwingateResource` of `type: Kubernetes` | Bind it to a `TwingateGateway` by patching `spec.gatewayRef` onto it: [If you hand-authored Kubernetes resources](#if-you-hand-authored-kubernetes-resources) | None |
+| A `TwingateResourceAccess` outside the `default` namespace whose `resourceRef` omits `namespace` | Delete it and recreate it with an explicit `resourceRef.namespace`, while still on v1: [Before you upgrade](#before-you-upgrade), step 1. `groupRef` needs no action ([why](#namespace-resolution)) | That grant is down between the delete and the recreate |
+| Legacy `twingate.com/resource*` annotations on a `Service` | Rename them to the `resource.twingate.com*` form, while still on v1: [Before you upgrade](#before-you-upgrade), step 2 | `Network` resources are interrupted until the replacement reconciles |
 
 ## What changed
 
@@ -64,7 +64,7 @@ Apply both while still running v1. Neither needs the v2 operator. Step 1 has to 
 
 2. **Rename legacy annotations.** Rename any legacy annotations on your `Service` objects to the `resource.twingate.com*` form using the mapping in [Legacy Service annotations removed](#legacy-service-annotations-removed).
 
-   On `Network` resources the rename replaces the generated `TwingateResource`. `TwingateResourceAccess` objects reference the generated object by its name, `<service>-resource`, which does not change, so they rebind with no edits.
+   On `Network` resources the rename replaces the generated `TwingateResource`, so its Twingate Resource is deprovisioned and a new one is registered under a new `spec.id`. Access through it is interrupted until the replacement reconciles. `TwingateResourceAccess` objects reference the generated object by its name, `<service>-resource`, which does not change, so they rebind with no edits.
 
 ## Upgrade to v2
 

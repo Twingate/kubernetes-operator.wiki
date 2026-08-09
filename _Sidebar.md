@@ -1,6 +1,6 @@
   * [Home](./Home)
   * [Getting Started](./Getting-Started)
-  * **User Guides**
+  * User Guides
     * [Connector](./Connector-User-Guide)
     * [Resource Management](./Resource-Management-User-Guide)
       * [Granting access](./Resource-Management-User-Guide#granting-access)
@@ -8,7 +8,7 @@
     * [Identity Firewall](./Identity-Firewall-User-Guide)
       * [Kubernetes resources](./Identity-Firewall-User-Guide#kubernetes-resources)
       * [Web App resources](./Identity-Firewall-User-Guide#web-app-resources)
-  * [**Migration: v1 to v2**](./Migration-v1-to-v2)
+  * [Migration: v1 to v2](./Migration-v1-to-v2)
   * [Developers Guide](./Developers-Guide)
   * [API Reference](./API-Reference)
 
