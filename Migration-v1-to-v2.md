@@ -5,6 +5,8 @@ v2 makes four breaking changes, notably to the `TwingateResource` CRD, to better
 
 Throughout this page, a `TwingateResource` is the Kubernetes object and a Twingate Resource is what it registers with Twingate, identified by `spec.id`. The distinction is what decides whether access is interrupted: an object that keeps its `spec.id` has its Twingate Resource updated in place, while one that is replaced has its Twingate Resource deprovisioned and a new one registered.
 
+`<release>` in the object names below is your Helm release name, `twop` in the command examples. If your release name already contains `gateway`, or you set the subchart's `gateway.fullnameOverride`, the subchart drops the `-gateway` suffix and the object names differ; confirm them with `kubectl get twingateresource`.
+
 ## Does this affect you?
 
 | If your install has | What you have to do | Access impact |
@@ -27,7 +29,7 @@ The bundled gateway subchart no longer configures in-cluster Kubernetes access b
 The proxy serving a Kubernetes resource is now a separate `TwingateGateway` object, referenced with `spec.gatewayRef`, in place of the inline `spec.proxy` block (see [[Identity Firewall|Identity-Firewall-User-Guide#kubernetes-resources]]).
 
 * `spec.proxy` is removed from the CRD, along with its `address`, `certificateAuthorityCert`, and `certificateAuthorityCertSecretRef` fields.
-* `spec.gatewayRef` is required on `Kubernetes` and `WebApp` resources, and rejected on `Network` ones. In v1 a Kubernetes resource took exactly one of `proxy` or `gatewayRef`.
+* `spec.gatewayRef` is required on `Kubernetes` and `WebApp` resources, and rejected on `Network` ones.
 
 Applying the new CRDs does not rewrite stored objects, but from that point a Kubernetes resource without `gatewayRef` is frozen: it can be read, and the only write the API server accepts is one that adds `gatewayRef` (which also drops `spec.proxy`). Keep that window short; see [If you hand-authored Kubernetes resources](#if-you-hand-authored-kubernetes-resources).
 
@@ -70,9 +72,7 @@ Apply both while still running v1. Neither needs the v2 operator. Step 1 has to 
 
 Complete [Before you upgrade](#before-you-upgrade) on v1, then follow the steps below.
 
-If you also hand-authored any `TwingateResource` of `type: Kubernetes`, read [If you hand-authored Kubernetes resources](#if-you-hand-authored-kubernetes-resources) first: each has to be bound to a `TwingateGateway`, and from step 2 onwards that is the only write the object accepts.
-
-`<release>` in the `kubectl` commands below is your Helm release name, `twop` in the examples. If your release name already contains `gateway`, or you set the subchart's `gateway.fullnameOverride`, the subchart drops the `-gateway` suffix and the object names differ; confirm them with `kubectl get twingateresource`.
+If you also hand-authored any `TwingateResource` of `type: Kubernetes`, each has to be bound to a `TwingateGateway`; see [If you hand-authored Kubernetes resources](#if-you-hand-authored-kubernetes-resources).
 
 1. **Upgrade to v1.3 (bundled gateway subchart only).** Skip this step if `gateway.enabled` is `false`. v1.3 prepares the in-cluster Kubernetes resource so the v2 subchart can take it over instead of re-creating it; see [Why the upgrade goes through v1.3](#why-the-upgrade-goes-through-v13).
 
