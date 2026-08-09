@@ -29,6 +29,23 @@ gateway:
       enabled: true
 ```
 
+The certificate authority is registered with Twingate under a name that has to be unique across your network and is immutable once created. The chart derives it as `<release>-gateway-ca-<hash>`, hashing the cluster and the release namespace so separate clusters and namespaces do not collide.
+
+> [!IMPORTANT]
+> The hash is read from the cluster while the chart renders, so it is unavailable wherever rendering has no Kubernetes API access, as with Argo CD, `helm template`, or `--dry-run=client`. Rendering fails there, and you have to name the certificate authority yourself.
+
+```yaml
+gateway:
+  enabled: true
+  twingateOperator:
+    gateway:
+      enabled: true
+      certificateAuthority:
+        name: "<a name unique within your Twingate network>"
+```
+
+`spec.name` on the `TwingateCertificateAuthority` is immutable, so choose this at install time. An install already running on the derived name cannot be switched to an explicit one without deleting and recreating the certificate authority.
+
 Apply it the same way as any other operator upgrade:
 
 ```bash
@@ -82,7 +99,7 @@ A Kubernetes resource exposes a cluster's API server as a `TwingateResource` of 
 
 ### Via the bundled subchart
 
-Setting `kubernetesResource.enabled: true` (see [Bundled subchart](#bundled-subchart)) exposes the in-cluster API server (`kubernetes.default.svc.cluster.local`) as a resource bound to the Gateway the subchart deploys, without a separate manifest. Any `TwingateResource` spec field set under `kubernetesResource` in your `values.yaml` passes straight through, so you can set the resource's `name`, `alias`, `securityPolicyId`, and so on:
+Setting `kubernetesResource.enabled: true` (see [Bundled subchart](#bundled-subchart)) exposes the in-cluster API server (`kubernetes.default.svc.cluster.local`) as a resource bound to the Gateway the subchart deploys, without a separate manifest. A `TwingateResource` spec field set under `kubernetesResource` in your `values.yaml` passes straight through, so you can set the resource's `name`, `alias`, `securityPolicyId`, and so on. The chart sets `type`, `address`, and `gatewayRef` itself, and adds `alias` to the SANs of the TLS certificate it generates for the Gateway:
 
 ```yaml
 gateway:
@@ -196,4 +213,4 @@ spec:
 
 ## See also
 
-* [[Granting access|Guide-Resource-Management#granting-access]] - a resource is not reachable until you grant a principal access to it.
+* [[Granting access|Resource-Management-User-Guide#granting-access]] - a resource is not reachable until you grant a principal access to it.

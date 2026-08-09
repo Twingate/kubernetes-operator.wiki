@@ -16,7 +16,9 @@ You can further customize the generated `TwingateResource` object by adding more
 - `resource.twingate.com/securityPolicyId` - assign a [Security Policy](https://www.twingate.com/docs/security-policies) to this resource.
 - `resource.twingate.com/isVisible` - is the resource visible in the client dropdown menu.
 - `resource.twingate.com/syncLabels` - allows turning off the default behaviors of syncing labels as tags to Twingate.
-- `resource.twingate.com/type` - `Network` (default) or `WebApp`. `WebApp` creates an Identity Firewall Web App instead; see [[Identity Firewall|Guide-Identity-Firewall#web-app-resources]].
+- `resource.twingate.com/type` - `Network` (default) or `WebApp`. `WebApp` creates an Identity Firewall Web App instead; see [[Identity Firewall|Identity-Firewall-User-Guide#web-app-resources]].
+
+A resource's type is immutable, so changing `resource.twingate.com/type` recreates the generated `TwingateResource`: the Twingate resource is deprovisioned and re-registered with a new ID, and `TwingateResourceAccess` grants are reapplied on the next reconcile.
 
 Example:
 ```yaml
@@ -96,7 +98,7 @@ twingateOperator:
 
 Annotating a Service (above) creates a **Network** resource, reachable through a Connector with no extra infrastructure. Twingate's [Identity Firewall](https://www.twingate.com/docs/identity-firewall) adds two richer resource types that run through an in-cluster **Gateway**:
 
-* **[[Kubernetes|Guide-Identity-Firewall#kubernetes-resources]]** - expose the cluster's API server with the user's identity propagated for RBAC and auditing.
-* **[[Web App|Guide-Identity-Firewall#web-app-resources]]** - expose an in-cluster HTTP app with the user's identity injected into requests.
+* **[[Kubernetes|Identity-Firewall-User-Guide#kubernetes-resources]]** - expose the cluster's API server with the user's identity propagated for RBAC and auditing.
+* **[[Web App|Identity-Firewall-User-Guide#web-app-resources]]** - expose an in-cluster HTTP app with the user's identity injected into requests.
 
 Both require a [Twingate Gateway](https://github.com/Twingate/gateway/wiki) deployed in the cluster.

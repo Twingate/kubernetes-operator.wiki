@@ -485,6 +485,8 @@ TwingateGateway represents a Gateway in Twingate.
         <td>object</td>
         <td>
           TwingateGatewaySpec defines the desired state of TwingateGateway<br/>
+          <br/>
+            <i>Validations</i>:<li>(!has(oldSelf.remoteNetworkId) || self.remoteNetworkId == oldSelf.remoteNetworkId): remoteNetworkId is immutable once set</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -533,6 +535,13 @@ TwingateGatewaySpec defines the desired state of TwingateGateway
         <td>string</td>
         <td>
           <br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>remoteNetworkId</b></td>
+        <td>string</td>
+        <td>
+          ID of the Twingate Remote Network this Gateway belongs to. Overrides the operator-wide default (TWINGATE_REMOTE_NETWORK_ID). Immutable once set.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
