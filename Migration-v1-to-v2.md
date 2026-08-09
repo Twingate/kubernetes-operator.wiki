@@ -82,7 +82,12 @@ If you also hand-authored any `TwingateResource` of `type: Kubernetes`, each has
    helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait --version 1.3.0 -f ./values.yaml
    ```
 
-   v1.3 stamps the ownership metadata when it starts, and the pod reporting ready does not mean it has finished, so let the operator reconcile before continuing.
+   v1.3 stamps the ownership metadata when it starts, and the pod reporting ready does not mean it has finished. To check that it landed, the command below prints your release name once the stamp is in place and nothing before that:
+
+   ```bash
+   kubectl get twingateresource <release>-gateway-resource \
+     -o jsonpath='{.metadata.annotations.meta\.helm\.sh/release-name}{"\n"}'
+   ```
 
 2. **Apply the new CRDs.** Helm does not upgrade CRDs, and they are not published on their own; they ship inside the chart, so you must apply them yourself or the new fields and validations will be missing. Pull the same chart you are about to install and apply the CRDs from its `crds/` directory so they match the chart version:
 
