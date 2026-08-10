@@ -79,7 +79,7 @@ If you also hand-authored any `TwingateResource` of `type: Kubernetes`, each has
    Keep your existing v1 values here; restructuring them early drops the `resource.twingate.com` annotations from the `Service`, which removes the in-cluster Kubernetes resource.
 
    ```bash
-   helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait --version 1.3.0 -f ./values.yaml
+   helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --version 1.3.0 --install --wait -f ./values.yaml
    ```
 
    v1.3 stamps the ownership metadata when it starts, and the pod reporting ready does not mean it has finished. To check that it landed, the command below prints your release name once the stamp is in place and nothing before that:
@@ -92,7 +92,7 @@ If you also hand-authored any `TwingateResource` of `type: Kubernetes`, each has
 2. **Apply the new CRDs.** Helm does not upgrade CRDs, and they are not published on their own; they ship inside the chart, so you must apply them yourself or the new fields and validations will be missing. Pull the same chart you are about to install and apply the CRDs from its `crds/` directory so they match the chart version:
 
    ```bash
-   helm pull oci://ghcr.io/twingate/helmcharts/twingate-operator --untar
+   helm pull oci://ghcr.io/twingate/helmcharts/twingate-operator --version 2.0.0 --untar
    kubectl apply -f twingate-operator/crds/
    ```
 
@@ -101,7 +101,7 @@ If you also hand-authored any `TwingateResource` of `type: Kubernetes`, each has
    This upgrade also registers a `TwingateCertificateAuthority`, which the v1 subchart never created. Its name has to be unique across your Twingate network and is immutable once set, so this is where the name is fixed. The subchart derives one by hashing the cluster and the release namespace, which needs a live cluster read: rendering without one, as with Argo CD, `helm template`, or `--dry-run=client`, fails until you set `gateway.twingateOperator.gateway.certificateAuthority.name`. The failure message gives that path as `twingateOperator.gateway.certificateAuthority.name`, which is relative to the subchart. See [[Bundled subchart|Identity-Firewall-User-Guide#bundled-subchart]].
 
    ```bash
-   helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait -f ./values.yaml
+   helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --version 2.0.0 --install --wait -f ./values.yaml
    ```
 
 ## If you cannot upgrade through v1.3
@@ -129,8 +129,7 @@ If the delete does not return, the operator could not deregister the resource fr
 
 Only applies if you hand-authored a `TwingateResource` of `type: Kubernetes`. These are backed by the removed `spec.proxy` field, so each one has to be bound to a `TwingateGateway` instead.
 
-Stand up that `TwingateGateway` before you patch. It carries the certificate authority that `spec.proxy.certificateAuthorityCert` used to hold, so it is a prerequisite, not a follow-up (see [[Identity Firewall|Identity-Firewall-User-Guide#kubernetes-resources]]). If the bundled subchart is providing it, that is step 3 of [Upgrade to v2](#upgrade-to-v2), so these objects stay frozen from step 2 until you patch; the sooner you have the Gateway ready, the shorter that window. The Gateway does not have to have finished registering with Twingate first: the operator retries until its `spec.id` resolves.
-
+Stand up that `TwingateGateway` before you patch. It carries the certificate authority that `spec.proxy.certificateAuthorityCert` used to hold, so it is a prerequisite, not a follow-up (see [[Identity Firewall|Identity-Firewall-User-Guide#kubernetes-resources]]). If the bundled subchart is providing it, that is step 3 of [Upgrade to v2](#upgrade-to-v2), so these objects stay frozen from step 2 until you patch; the sooner you have the Gateway ready, the shorter that window.
 Then patch `spec.gatewayRef` onto the existing object rather than replacing it:
 
 ```bash
@@ -212,18 +211,19 @@ Remove the old `twingate.resource` block; the v2 subchart's schema rejects it.
 Two fields matter for objects created under v1, both on `TwingateResourceAccess`:
 
 * **`spec.resourceRef.namespace`** needs fixing. It had no default in the v1 CRD, so nothing is stored on existing objects. The fallback to the `default` namespace lived in the operator, which is why this is the one field that changes with no edit: resolution moves to the declaring namespace as soon as the v2 operator is running.
-* **`spec.groupRef.namespace`** needs no action. It carried `default: default`, so the API server stamped `namespace: default` onto it on write. Existing objects still carry that value and keep resolving to the `default` namespace whichever operator version runs.
+* **`spec.groupRef.namespace`** needs no action. It carried `default: default`, so the API server stamped `namespace: default` onto it on write. Existing objects still carry that value and keep resolving to the `default` namespace whichever operator version runs; objects written after the new CRDs are applied carry no stamped value, so their `groupRef` resolves in the declaring namespace once the v2 operator is running.
 
 Both fields are immutable as a whole, so neither can be edited in place. That is why fixing `resourceRef` means deleting and recreating the `TwingateResourceAccess`, and why an existing `groupRef` cannot later be pointed at a `TwingateGroup` outside the `default` namespace without doing the same.
-
-The two fields also switch over at different points. `resourceRef` was never injected, so it needs only the v2 operator and moves as soon as that operator is running. `groupRef` needs both the new CRDs, which stop the injection, and the v2 operator, so the new resolution applies only to values written once both are in place.
 
 ## Troubleshooting
 
 ### Rendering fails on the certificate authority name
 
 ```
-Set twingateOperator.gateway.certificateAuthority.name to a name unique within your Twingate network. The chart derives one from the kube-system namespace UID, which is unavailable when rendering without cluster access such as helm template, --dry-run=client or Argo CD.
+Set twingateOperator.gateway.certificateAuthority.name to a name unique within your
+Twingate network. The chart derives one from the kube-system namespace UID, which is
+unavailable when rendering without cluster access such as helm template, --dry-run=client
+or Argo CD.
 ```
 
 The subchart cannot derive the certificate authority name without a live cluster read. Set `gateway.twingateOperator.gateway.certificateAuthority.name` in the operator chart's `values.yaml`; the path in the message is relative to the subchart. See [[Bundled subchart|Identity-Firewall-User-Guide#bundled-subchart]] for the `values.yaml` shape.
@@ -231,13 +231,17 @@ The subchart cannot derive the certificate authority name without a live cluster
 ### The upgrade fails with an ownership error, or in-cluster access disappeared
 
 ```
-Error: UPGRADE FAILED: Unable to continue with update: TwingateResource "twop-gateway-resource" in namespace "default" exists and cannot be imported into the current release: invalid ownership metadata; annotation validation error: missing key "meta.helm.sh/release-name": must be set to "twop"; annotation validation error: missing key "meta.helm.sh/release-namespace": must be set to "default"
+Error: UPGRADE FAILED: Unable to continue with update: TwingateResource
+"twop-gateway-resource" in namespace "default" exists and cannot be imported into the
+current release: invalid ownership metadata; annotation validation error: missing key
+"meta.helm.sh/release-name": must be set to "twop"; annotation validation error: missing
+key "meta.helm.sh/release-namespace": must be set to "default"
 ```
 
 Helm found a `TwingateResource` it does not own: the ownership metadata is stamped by v1.3, and v1.3 was skipped.
 
-Recover by running [If you cannot upgrade through v1.3](#if-you-cannot-upgrade-through-v13) from step 1, still on your v1 chart. Its step 1 deletes the Gateway `Service` while you are on v1, which matters here: the v1.2 operator deletes the generated `TwingateResource` as soon as the annotations come off that `Service`, so leaving the `Service` in place lets the old operator delete the object the v2 chart has just created.
+Recover by running [If you cannot upgrade through v1.3](#if-you-cannot-upgrade-through-v13) from step 1, still on your v1 chart. Do not just fix the metadata and retry: the v2 subchart stops annotating the Gateway `Service`, and your pre-1.3 operator deletes the generated `TwingateResource` as soon as those annotations come off. That operator is still running when Helm updates the `Service`, so it would delete the object the v2 chart has just taken over. Step 1 of that section deletes the `Service` while you are still on v1, which leaves the old operator nothing to react to.
 
 ### The in-cluster Kubernetes resource was renamed in the admin console
 
-If you never set a name for the in-cluster Kubernetes resource, the name it shows in the Twingate admin console changes: v1 fell back to the Kubernetes object name `<release>-gateway-resource`, and the v2 subchart names it `<release>-gateway Kubernetes cluster` instead. This is a display change only, as the resource itself is the same one and keeps its access. Set `gateway.twingateOperator.kubernetesResource.name` to keep the old name or choose your own.
+If you never set a name for the in-cluster Kubernetes resource, the name it shows in the Twingate Admin Console changes: v1 fell back to the Kubernetes object name `<release>-gateway-resource`, and the v2 subchart names it `<release>-gateway Kubernetes cluster` instead. This is a display change only, as the resource itself is the same one and keeps its access. Set `gateway.twingateOperator.kubernetesResource.name` to keep the old name or choose your own.
