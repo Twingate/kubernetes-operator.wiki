@@ -18,7 +18,7 @@ You can further customize the generated `TwingateResource` object by adding more
 - `resource.twingate.com/syncLabels` - allows turning off the default behaviors of syncing labels as tags to Twingate.
 - `resource.twingate.com/type` - `Network` (default) or `WebApp`. `WebApp` creates an Identity Firewall Web App instead; see [[Identity Firewall|Identity-Firewall-User-Guide#web-app-resources]].
 
-A resource's type is immutable, so changing `resource.twingate.com/type` recreates the generated `TwingateResource`: the Twingate resource is deprovisioned and re-registered with a new ID, and `TwingateResourceAccess` grants are reapplied on the next reconcile.
+A resource's type is immutable, so changing `resource.twingate.com/type` recreates the generated `TwingateResource`: the Twingate resource is deprovisioned and re-registered with a new ID. Every `TwingateResourceAccess` referencing it is reconciled as soon as the new ID is recorded, which takes the grant away from the old resource ID and applies it to the new one.
 
 Example:
 ```yaml
