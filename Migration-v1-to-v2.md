@@ -7,6 +7,8 @@ Throughout this page, a `TwingateResource` is the Kubernetes object and a Twinga
 
 `<release>` in the object names below is your Helm release name, `twop` in the command examples. If your release name already contains `gateway`, or you set the subchart's `gateway.fullnameOverride`, the subchart drops the `-gateway` suffix and the object names differ; confirm them with `kubectl get twingateresource`.
 
+`<release>` in the object names below is your Helm release name, `twop` in the command examples. They assume the subchart's fullname is `<release>-gateway`, which differs if your release name already contains `gateway` or you set `gateway.nameOverride` or `gateway.fullnameOverride`; confirm the names with `kubectl get twingateresource`.
+
 ## Does this affect you?
 
 | If your install has | What you have to do | Access impact |
