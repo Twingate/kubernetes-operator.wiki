@@ -1,6 +1,3 @@
-> [!IMPORTANT]
-> v2 is not released yet. This guide is published ahead of it so you can plan the upgrade.
-
 v2 makes four breaking changes, notably to the `TwingateResource` CRD, to better support multiple [[Identity Firewall|Identity-Firewall-User-Guide]] protocols and integration with the Gateway. Start with [Does this affect you?](#does-this-affect-you) to see which of them apply to your install.
 
 Throughout this page, a `TwingateResource` is the Kubernetes object and a Twingate Resource is what it registers with Twingate, identified by `spec.id`. The distinction is what decides whether access is interrupted: an object that keeps its `spec.id` has its Twingate Resource updated in place, while one that is replaced has its Twingate Resource deprovisioned and a new one registered.
