@@ -133,10 +133,10 @@ Then patch `spec.gatewayRef` onto the existing object rather than replacing it:
 
 ```bash
 kubectl patch twingateresource my-cluster --type=merge \
-  -p '{"spec":{"gatewayRef":{"name":"my-gateway"}}}'
+  -p '{"spec":{"gatewayRef":{"name":"my-gateway"},"protocols":null}}'
 ```
 
-`spec.proxy` is dropped on the same write, so it does not need removing. The object keeps its `spec.id`, so the operator updates the Twingate Resource it already registered instead of registering a new one, and the access granted to it is preserved. Do not delete and re-create the object: that deprovisions its Twingate Resource and takes access down until the replacement reconciles.
+`spec.proxy` is dropped on the same write, so it does not need removing. Clearing `spec.protocols` has no effect on v2 CRDs, but the v3 CRDs reject `protocols` on a Kubernetes resource, and a resource without `gatewayRef` accepts no write that leaves `gatewayRef` unset, so on v3 the two have to change in one write; see [[Migration: v2 to v3|Migration-v2-to-v3#protocols-only-allowed-on-network-resources]]. The object keeps its `spec.id`, so the operator updates the Twingate Resource it already registered instead of registering a new one, and the access granted to it is preserved. Do not delete and re-create the object: that deprovisions its Twingate Resource and takes access down until the replacement reconciles.
 
 Set `gatewayRef.namespace` as well when the Gateway is in another namespace.
 
