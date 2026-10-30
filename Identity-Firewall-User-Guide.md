@@ -29,7 +29,7 @@ gateway:
       enabled: true
 ```
 
-The certificate authority is registered with Twingate under a name that has to be unique across your network and is immutable once created. The chart derives it as `<release>-gateway-ca-<hash>`, hashing the cluster and the release namespace so separate clusters and namespaces do not collide.
+The certificate authority is registered with Twingate under a name that has to be unique across your network and is immutable once created. The chart derives it as `<release>-gateway-ca-<hash>`, hashing the cluster and the release namespace so separate clusters and namespaces do not collide. The name only applies when the certificate is new to your network; a certificate that is already registered keeps its existing name (see [Sharing a certificate authority across clusters](#sharing-a-certificate-authority-across-clusters)).
 
 > [!IMPORTANT]
 > The hash is read from the cluster while the chart renders, so it is unavailable wherever rendering has no Kubernetes API access, as with Argo CD, `helm template`, or `--dry-run=client`. Rendering fails there, and you have to name the certificate authority yourself.
@@ -44,7 +44,7 @@ gateway:
         name: "<a name unique within your Twingate network>"
 ```
 
-`spec.name` on the `TwingateCertificateAuthority` is immutable, so choose this at install time. An install already running on the derived name cannot be switched to an explicit one without deleting and recreating the certificate authority.
+`spec.name` on the `TwingateCertificateAuthority` is immutable, so choose this at install time. As with the derived name, it is only applied if the certificate is not already registered in your network. An install already running on the derived name cannot be switched to an explicit one without deleting and recreating the certificate authority.
 
 Apply it the same way as any other operator upgrade:
 
@@ -92,6 +92,14 @@ The operator resolves the `Service` address, combines it with the CA, and regist
 ### Multiple gateways
 
 `TwingateGateway` is namespaced, so you can register as many Gateways as you need. Each resource binds to one by name: `gatewayRef` on a `TwingateResource`, or the `resource.twingate.com/gatewayName` annotation on a Web App `Service`.
+
+### Sharing a certificate authority across clusters
+
+Twingate identifies an X509 certificate authority by its certificate. If a `TwingateCertificateAuthority` references a certificate that your Twingate network already has, the operator binds the resource to that existing certificate authority and does not create a second one. Clusters whose Gateways use the same CA therefore share a single certificate authority in Twingate, and every cluster's `TwingateCertificateAuthority` resolves to the same Twingate ID.
+
+- The certificate authority keeps the name it was given by the cluster that registered it first. While the certificate is already registered, `spec.name` on the other clusters' resources is not applied.
+- Deleting a `TwingateCertificateAuthority`, for example when you decommission a cluster, does not remove the certificate authority from Twingate while a Gateway in any cluster still references it.
+- When the shared CA is rotated, the first cluster to pick up the new `ca.crt` registers the new certificate under its `spec.name` with a timestamp suffix. The other clusters bind to that entry as their Secrets update. The previous certificate authority is removed after no Gateway references it.
 
 ## Kubernetes resources
 
