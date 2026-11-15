@@ -486,7 +486,7 @@ TwingateGateway represents a Gateway in Twingate.
         <td>
           TwingateGatewaySpec defines the desired state of TwingateGateway<br/>
           <br/>
-            <i>Validations</i>:<li>(!has(oldSelf.remoteNetworkId) || self.remoteNetworkId == oldSelf.remoteNetworkId): remoteNetworkId is immutable once set</li>
+            <i>Validations</i>:<li>(!has(oldSelf.remoteNetworkId) || self.remoteNetworkId == oldSelf.remoteNetworkId): remoteNetworkId is immutable once set</li><li>has(self.serviceRef) != has(self.address): exactly one of serviceRef or address must be set</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -517,19 +517,19 @@ TwingateGatewaySpec defines the desired state of TwingateGateway
         </tr>
     </thead>
     <tbody><tr>
-        <td><b><a href="#twingategatewayspecserviceref">serviceRef</a></b></td>
-        <td>object</td>
-        <td>
-          Reference to the Service fronting the Gateway. The operator resolves the host from the Service and combines it with port into status.address.<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
         <td><b><a href="#twingategatewayspecx509certificateauthorityref">x509CertificateAuthorityRef</a></b></td>
         <td>object</td>
         <td>
           Reference to the TwingateCertificateAuthority whose X509 CA signs this Gateway's TLS certificates.<br/>
         </td>
         <td>true</td>
+      </tr><tr>
+        <td><b><a href="#twingategatewayspecaddress">address</a></b></td>
+        <td>object</td>
+        <td>
+          Address Connectors dial to reach the Gateway, for when they reach it indirectly, e.g. through a proxy, ingress, or private endpoint. Mutually exclusive with serviceRef.<br/>
+        </td>
+        <td>false</td>
       </tr><tr>
         <td><b>id</b></td>
         <td>string</td>
@@ -544,48 +544,11 @@ TwingateGatewaySpec defines the desired state of TwingateGateway
           ID of the Twingate Remote Network this Gateway belongs to. Overrides the operator-wide default (TWINGATE_REMOTE_NETWORK_ID). Immutable once set.<br/>
         </td>
         <td>false</td>
-      </tr></tbody>
-</table>
-
-
-### TwingateGateway.spec.serviceRef
-<sup><sup>[↩ Parent](#twingategatewayspec)</sup></sup>
-
-
-
-Reference to the Service fronting the Gateway. The operator resolves the host from the Service and combines it with port into status.address.
-
-<table>
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Type</th>
-            <th>Description</th>
-            <th>Required</th>
-        </tr>
-    </thead>
-    <tbody><tr>
-        <td><b>name</b></td>
-        <td>string</td>
-        <td>
-          Name of the Service object.<br/>
-        </td>
-        <td>true</td>
       </tr><tr>
-        <td><b>port</b></td>
-        <td>integer</td>
+        <td><b><a href="#twingategatewayspecserviceref">serviceRef</a></b></td>
+        <td>object</td>
         <td>
-          Port the Gateway is reachable on.<br/>
-          <br/>
-            <i>Minimum</i>: 1<br/>
-            <i>Maximum</i>: 65535<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
-        <td><b>namespace</b></td>
-        <td>string</td>
-        <td>
-          Namespace of the Service object. Defaults to the TwingateGateway's own namespace when omitted.<br/>
+          Reference to the Service fronting the Gateway. The operator resolves the host from the Service and combines it with port into status.address. Mutually exclusive with address.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -620,6 +583,87 @@ Reference to the TwingateCertificateAuthority whose X509 CA signs this Gateway's
         <td>string</td>
         <td>
           Namespace of the TwingateCertificateAuthority object. Defaults to the TwingateGateway's own namespace when omitted.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateGateway.spec.address
+<sup><sup>[↩ Parent](#twingategatewayspec)</sup></sup>
+
+
+
+Address Connectors dial to reach the Gateway, for when they reach it indirectly, e.g. through a proxy, ingress, or private endpoint. Mutually exclusive with serviceRef.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>host</b></td>
+        <td>string</td>
+        <td>
+          DNS name or IPv4 address of the Gateway.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>port</b></td>
+        <td>integer</td>
+        <td>
+          Port the Gateway is reachable on.<br/>
+          <br/>
+            <i>Minimum</i>: 1<br/>
+            <i>Maximum</i>: 65535<br/>
+        </td>
+        <td>true</td>
+      </tr></tbody>
+</table>
+
+
+### TwingateGateway.spec.serviceRef
+<sup><sup>[↩ Parent](#twingategatewayspec)</sup></sup>
+
+
+
+Reference to the Service fronting the Gateway. The operator resolves the host from the Service and combines it with port into status.address. Mutually exclusive with address.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the Service object.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>port</b></td>
+        <td>integer</td>
+        <td>
+          Port the Gateway is reachable on.<br/>
+          <br/>
+            <i>Minimum</i>: 1<br/>
+            <i>Maximum</i>: 65535<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace of the Service object. Defaults to the TwingateGateway's own namespace when omitted.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1041,7 +1085,7 @@ TwingateResource represents a resource in Twingate.
         <td>
           TwingateResourceSpec defines the desired state of TwingateResource<br/>
           <br/>
-            <i>Validations</i>:<li>(self.isBrowserShortcutEnabled && !(self.address.contains('*') || self.address.contains('?'))) || (self.isBrowserShortcutEnabled == false): if isBrowserShortcutEnabled is set to true, then address can't be wildcard</li><li>(self.type == "Network" && !has(self.gatewayRef)) || ((self.type == "Kubernetes" || self.type == "WebApp") && has(self.gatewayRef)): Kubernetes and WebApp Resources require gatewayRef; Network Resources do not allow it</li><li>(self.type == "WebApp" && has(self.downstream) && has(self.upstream)) || (self.type != "WebApp" && !has(self.downstream) && !has(self.upstream)): WebApp Resource requires downstream and upstream; other Resource types allow neither</li><li>!has(self.requestHeaderRewrites) || self.type == "WebApp": requestHeaderRewrites can only be set for WebApp Resources</li><li>(self.isBrowserShortcutEnabled && self.type == "Network") || (self.isBrowserShortcutEnabled == false): isBrowserShortcutEnabled can only be set to true for Network Resources</li><li>(!has(oldSelf.remoteNetworkId) || self.remoteNetworkId == oldSelf.remoteNetworkId): remoteNetworkId is immutable once set</li>
+            <i>Validations</i>:<li>(self.isBrowserShortcutEnabled && !(self.address.contains('*') || self.address.contains('?'))) || (self.isBrowserShortcutEnabled == false): if isBrowserShortcutEnabled is set to true, then address can't be wildcard</li><li>(self.type == "Network" && !has(self.gatewayRef)) || ((self.type == "Kubernetes" || self.type == "WebApp") && has(self.gatewayRef)): Kubernetes and WebApp Resources require gatewayRef; Network Resources do not allow it</li><li>(self.type == "WebApp" && has(self.downstream) && has(self.upstream)) || (self.type != "WebApp" && !has(self.downstream) && !has(self.upstream)): WebApp Resource requires downstream and upstream; other Resource types allow neither</li><li>!has(self.requestHeaderRewrites) || self.type == "WebApp": requestHeaderRewrites can only be set for WebApp Resources</li><li>!has(self.protocols) || self.type == "Network": protocols can only be set for Network Resources</li><li>(self.isBrowserShortcutEnabled && self.type == "Network") || (self.isBrowserShortcutEnabled == false): isBrowserShortcutEnabled can only be set to true for Network Resources</li><li>(!has(oldSelf.remoteNetworkId) || self.remoteNetworkId == oldSelf.remoteNetworkId): remoteNetworkId is immutable once set</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -1135,7 +1179,7 @@ TwingateResourceSpec defines the desired state of TwingateResource
         <td><b><a href="#twingateresourcespecprotocols">protocols</a></b></td>
         <td>object</td>
         <td>
-          protocols specifies the resource's protocol policies.<br/>
+          protocols specifies the resource's protocol policies. Only allowed for Network Resources.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -1216,6 +1260,16 @@ Downstream (client-facing) configuration for a WebApp Resource.
             <i>Maximum</i>: 65535<br/>
         </td>
         <td>true</td>
+      </tr><tr>
+        <td><b>tlsMode</b></td>
+        <td>enum</td>
+        <td>
+          TLS mode for the downstream (client-facing) connection.<br/>
+          <br/>
+            <i>Enum</i>: TLS13, NONE<br/>
+            <i>Default</i>: NONE<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -1259,7 +1313,7 @@ Reference to the TwingateGateway this Kubernetes or WebApp Resource is served by
 
 
 
-protocols specifies the resource's protocol policies.
+protocols specifies the resource's protocol policies. Only allowed for Network Resources.
 
 <table>
     <thead>
@@ -1515,5 +1569,15 @@ Upstream (target) configuration for a WebApp Resource.
             <i>Maximum</i>: 65535<br/>
         </td>
         <td>true</td>
+      </tr><tr>
+        <td><b>tlsMode</b></td>
+        <td>enum</td>
+        <td>
+          TLS mode for the upstream (target) connection.<br/>
+          <br/>
+            <i>Enum</i>: VERIFY_FULL, VERIFY_CA, INSECURE, NONE<br/>
+            <i>Default</i>: NONE<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>

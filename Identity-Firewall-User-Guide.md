@@ -72,7 +72,7 @@ spec:
     name: gateway-tls
 ```
 
-2. A `TwingateGateway` referencing the Gateway `Service` and the CA:
+2. A `TwingateGateway` referencing the CA and the Gateway `Service` that Connectors reach it through:
 
 ```yaml
 apiVersion: twingate.com/v1beta
@@ -87,7 +87,22 @@ spec:
     name: example-ca
 ```
 
-The operator resolves the `Service` address, combines it with the CA, and registers the Gateway with Twingate; it does not deploy the workload.
+The operator resolves the host from the `Service` (the load balancer address for a `LoadBalancer` Service, otherwise its in-cluster DNS name), combines it with `port`, and registers the Gateway with Twingate under that address and the CA; it does not deploy the workload.
+
+When Connectors reach the Gateway indirectly, for example through a proxy, an ingress controller, or a private endpoint, set `address` instead of `serviceRef`, with `host` as a DNS name or an IPv4 address and `port` between 1 and 65535. A `TwingateGateway` sets exactly one of the two.
+
+```yaml
+apiVersion: twingate.com/v1beta
+kind: TwingateGateway
+metadata:
+  name: my-gateway
+spec:
+  address:
+    host: gateway.corp.internal
+    port: 443
+  x509CertificateAuthorityRef:
+    name: example-ca
+```
 
 ### Multiple gateways
 
