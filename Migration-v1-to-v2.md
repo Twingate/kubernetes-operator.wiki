@@ -1,4 +1,4 @@
-v2 makes four breaking changes, notably to the `TwingateResource` CRD, to better support multiple [[Identity Firewall|Identity-Firewall-User-Guide]] protocols and integration with the Gateway. Start with [Does this affect you?](#does-this-affect-you) to see which of them apply to your install.
+v2 makes four breaking changes, notably to the `TwingateResource` CRD, to better support multiple [[Privileged Access Management (PAM)|Privileged-Access-Management-User-Guide]] protocols and integration with the Gateway. Start with [Does this affect you?](#does-this-affect-you) to see which of them apply to your install.
 
 Throughout this page, a `TwingateResource` is the Kubernetes object and a Twingate Resource is what it registers with Twingate, identified by `spec.id`. The distinction is what decides whether access is interrupted: an object that keeps its `spec.id` has its Twingate Resource updated in place, while one that is replaced has its Twingate Resource deprovisioned and a new one registered.
 
@@ -25,7 +25,7 @@ The bundled gateway subchart no longer configures in-cluster Kubernetes access b
 
 ### `TwingateResource.spec.proxy` replaced by `gatewayRef`
 
-The proxy serving a Kubernetes resource is now a separate `TwingateGateway` object, referenced with `spec.gatewayRef`, in place of the inline `spec.proxy` block (see [[Identity Firewall|Identity-Firewall-User-Guide#kubernetes-resources]]).
+The proxy serving a Kubernetes resource is now a separate `TwingateGateway` object, referenced with `spec.gatewayRef`, in place of the inline `spec.proxy` block (see [[Privileged Access Management (PAM)|Privileged-Access-Management-User-Guide#kubernetes-resources]]).
 
 * `spec.proxy` is removed from the CRD, along with its `address`, `certificateAuthorityCert`, and `certificateAuthorityCertSecretRef` fields.
 * `spec.gatewayRef` is required on `Kubernetes` and `WebApp` resources, and rejected on `Network` ones.
@@ -97,7 +97,7 @@ If you also hand-authored any `TwingateResource` of `type: Kubernetes`, each has
 
 3. **Upgrade the operator.** If you use the bundled gateway subchart, restructure its values first: the subchart now renders the Gateway custom resources directly instead of annotating the Gateway `Service`, so the old block has to be replaced (see [Gateway subchart values](#gateway-subchart-values-v1-to-v2)). `gateway.enabled` stays `true` throughout.
 
-   This upgrade also registers a `TwingateCertificateAuthority`, which the v1 subchart never created. Its name has to be unique across your Twingate network and is immutable once set, so this is where the name is fixed. The subchart derives one by hashing the cluster and the release namespace, which needs a live cluster read: rendering without one, as with Argo CD, `helm template`, or `--dry-run=client`, fails until you set `gateway.twingateOperator.gateway.certificateAuthority.name`. The failure message gives that path as `twingateOperator.gateway.certificateAuthority.name`, which is relative to the subchart. See [[Bundled subchart|Identity-Firewall-User-Guide#bundled-subchart]].
+   This upgrade also registers a `TwingateCertificateAuthority`, which the v1 subchart never created. Its name has to be unique across your Twingate network and is immutable once set, so this is where the name is fixed. The subchart derives one by hashing the cluster and the release namespace, which needs a live cluster read: rendering without one, as with Argo CD, `helm template`, or `--dry-run=client`, fails until you set `gateway.twingateOperator.gateway.certificateAuthority.name`. The failure message gives that path as `twingateOperator.gateway.certificateAuthority.name`, which is relative to the subchart. See [[Bundled subchart|Privileged-Access-Management-User-Guide#bundled-subchart]].
 
    ```bash
    helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --version 2.0.0 --install --wait -f ./values.yaml
@@ -128,7 +128,7 @@ If the delete does not return, the operator could not deregister the resource fr
 
 Only applies if you hand-authored a `TwingateResource` of `type: Kubernetes`. These are backed by the removed `spec.proxy` field, so each one has to be bound to a `TwingateGateway` instead.
 
-Stand up that `TwingateGateway` before you patch. It carries the certificate authority that `spec.proxy.certificateAuthorityCert` used to hold, so it is a prerequisite, not a follow-up (see [[Identity Firewall|Identity-Firewall-User-Guide#kubernetes-resources]]). If the bundled subchart is providing it, that is step 3 of [Upgrade to v2](#upgrade-to-v2), so these objects stay frozen from step 2 until you patch; the sooner you have the Gateway ready, the shorter that window.
+Stand up that `TwingateGateway` before you patch. It carries the certificate authority that `spec.proxy.certificateAuthorityCert` used to hold, so it is a prerequisite, not a follow-up (see [[Privileged Access Management (PAM)|Privileged-Access-Management-User-Guide#kubernetes-resources]]). If the bundled subchart is providing it, that is step 3 of [Upgrade to v2](#upgrade-to-v2), so these objects stay frozen from step 2 until you patch; the sooner you have the Gateway ready, the shorter that window.
 Then patch `spec.gatewayRef` onto the existing object rather than replacing it:
 
 ```bash
@@ -225,7 +225,7 @@ unavailable when rendering without cluster access such as helm template, --dry-r
 or Argo CD.
 ```
 
-The subchart cannot derive the certificate authority name without a live cluster read. Set `gateway.twingateOperator.gateway.certificateAuthority.name` in the operator chart's `values.yaml`; the path in the message is relative to the subchart. See [[Bundled subchart|Identity-Firewall-User-Guide#bundled-subchart]] for the `values.yaml` shape.
+The subchart cannot derive the certificate authority name without a live cluster read. Set `gateway.twingateOperator.gateway.certificateAuthority.name` in the operator chart's `values.yaml`; the path in the message is relative to the subchart. See [[Bundled subchart|Privileged-Access-Management-User-Guide#bundled-subchart]] for the `values.yaml` shape.
 
 ### The upgrade fails with an ownership error, or in-cluster access disappeared
 

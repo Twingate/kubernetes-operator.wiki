@@ -1,6 +1,6 @@
-Twingate [Identity Firewall](https://www.twingate.com/docs/identity-firewall) extends Zero Trust and Privileged Access Management controls to every user, resource, and agent in your organization. It introduces the **Twingate Gateway**, an open-source Layer 7 reverse proxy deployed within your cluster that terminates Twingate connections, authenticates the user, and propagates their Twingate identity to the upstream, so authorization and auditing at the upstream reflect the real user behind each request.
+Twingate [Privileged Access Management (PAM)](https://www.twingate.com/docs/identity-firewall) extends Zero Trust controls to every user, resource, and agent in your organization. It introduces the **Twingate Gateway**, an open-source Layer 7 reverse proxy deployed within your cluster that terminates Twingate connections, authenticates the user, and propagates their Twingate identity to the upstream, so authorization and auditing at the upstream reflect the real user behind each request.
 
-The operator currently supports two Identity Firewall resource types:
+The operator currently supports two Privileged Access Management (PAM) resource types:
 
 * **Kubernetes** - the Gateway impersonates the authenticated user against the Kubernetes API server, so cluster RBAC and audit logs see the real identity.
 * **Web App** - the Gateway injects the user's identity into HTTP requests (via request header rewrites, e.g. a JWT), so the app can authorize without its own login.
